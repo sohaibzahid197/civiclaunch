@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fire safety desk · CivicLaunch</title>
+<meta name="description" content="Checks a proposed NYC café against the Fire safety desk's published rules, with official sources. Unofficial demonstration.">
+<link rel="icon" href="shared/favicon.svg"><link rel="stylesheet" href="shared/tokens.css"><link rel="stylesheet" href="shared/authority.css">
+<style>:root{--authority:#8a1c1c}</style>
+<script type="module" src="site.js"></script></head>
+<body class="authority">
+<div class="unofficial" role="note">Unofficial demonstration built from public NYC sources. Not affiliated with the City of New York. Not legal advice, not a permit.</div>
+<header class="a-head"><div class="wrap"><p class="eyebrow">CivicLaunch authority agent · FDNY</p><h1>Fire safety desk</h1><p class="lede">Fire safety rules from FDNY sources. This site publishes its own rules and agent network; other agent sites, such as the <a href="http://127.0.0.1:8090/">CivicLaunch planner</a>, can ask it to check a café plan.</p>
+<dl class="meta"><div><dt>Rule pack</dt><dd>v1.0.0</dd></div><div><dt>Sources verified</dt><dd>2026-12-05</dd></div><div><dt>Network</dt><dd><code>nyc_fire_cafe_desk</code></dd></div></dl></div></header>
+<main class="wrap">
+<section aria-labelledby="rules-h"><h2 id="rules-h">Published rules</h2>
+<div class="table-wrap"><table><thead><tr><th>ID</th><th>Rule</th><th>Confidence</th><th>Official source</th></tr></thead><tbody>
+<tr><td><code>FDNY.HOOD_PLAN</code></td><td>Rangehood plan review — must include DOB approval of cooking use</td><td><span class="conf conf-Med-High">Med-High</span></td><td><a href="https://nyc-business.nyc.gov/nycbusiness/description/rangehood-fire-suppression-systems" rel="noopener noreferrer" target="_blank">Rangehood fire suppression systems</a><br><a href="https://www.nyc.gov/assets/fdny/downloads/pdf/business/tm-r2-application-for-rangehood-plan-review.pdf" rel="noopener noreferrer" target="_blank">TM-R2 Application for Rangehood Plan Review</a></td></tr>
+<tr><td><code>FDNY.PROJECT_AUTH</code></td><td>Project Authorization before installing the hood suppression system</td><td><span class="conf conf-Med">Med</span></td><td><a href="https://nyc-business.nyc.gov/nycbusiness/description/rangehood-fire-suppression-systems" rel="noopener noreferrer" target="_blank">Rangehood fire suppression systems</a></td></tr>
+<tr><td><code>FDNY.COOKING_PERMIT</code></td><td>Commercial cooking system permit</td><td><span class="conf conf-High">High</span></td><td><a href="https://www.nyc.gov/site/fdny/business/all-certifications/per-commercialcookingsystem.page" rel="noopener noreferrer" target="_blank">Commercial Cooking Systems Permit</a></td></tr>
+<tr><td><code>FDNY.PA_INSPECTION</code></td><td>FDNY inspects a Place of Assembly within its first year</td><td><span class="conf conf-Med">Med</span></td><td><a href="https://www.nyc.gov/site/buildings/property-or-business-owner/place-of-assembly-certificate-of-operation.page" rel="noopener noreferrer" target="_blank">Place of Assembly Certificate of Operation</a></td></tr>
+</tbody></table></div>
+<p class="fine">Rules marked UNKNOWN could not be verified from an official page and are never evaluated as fact.</p></section>
+<section id="assistant" class="assistant" aria-labelledby="assistant-heading">
+  <h2 id="assistant-heading">Ask the Fire safety desk</h2>
+  <p>Describe your café plan. The assistant checks it against the rules above and links each source.</p>
+  <p class="assistant-note">Your messages go to the AI provider you choose in the settings below. Nothing is submitted to any city agency.</p>
+  <p id="assistant-status" role="status">Connecting the assistant… If this message stays, the assistant could not load. You can still use the page directly.</p>
+  <div id="agent-app"><div data-ns-slot="header"></div><div class="assistant-panels"><div data-ns-slot="chat"></div><div data-ns-slot="agents"></div></div><div data-ns-slot="settings"></div></div>
+</section>
+<section aria-labelledby="dev-h"><h2 id="dev-h">For agent developers</h2><p>Network URL: <code>http://127.0.0.1:8093/nyc_fire_cafe_desk</code>. Shared read actions (any origin): <code>evaluate_cafe_proposal</code>, <code>get_policy_sources</code>. Files: <a href="agent-manifest.json">agent-manifest.json</a> · <a href="nyc_fire_cafe_desk.network.json">nyc_fire_cafe_desk.network.json</a> · <a href="links.json">links.json</a>.</p></section>
+</main>
+<footer class="wrap fine">CivicLaunch · open-source hackathon project · Fire safety desk is not a government website.</footer>
+</body></html>

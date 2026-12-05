@@ -1,0 +1,5 @@
+# Protocol Flow
+Keyless: intake → pre-flight list → for each authority: runtime consent card (origin + request) → Allow → runtime loads authority manifest/bridge (hidden frame on authority origin) → `evaluate_cafe_proposal(facts)` runs authority code → AuthorityResult → planner validates schema → plan-engine → dashboard.
+Chat (with key): user question → `launch_planner` → hand-off to `https://fire.../nyc_fire_cafe_desk` (consent card) → peer front agent runs in caller tab on visitor's key → calls its own bridge read → answer `{cruse,text}` → planner explains with citations.
+Decline / error → result prefixes mapped to "Not consulted" / "Unreachable"; nothing fabricated.
+OPEN QUESTION (Phase B spike, day 1): can planner code invoke a peer bridge read without an LLM turn through the runtime's public API (`action-transport.js registerRemoteActions`)? Fallback: postMessage client to the authority's bridge page implementing the same message contract, wrapped by our own consent card that mirrors the runtime's.

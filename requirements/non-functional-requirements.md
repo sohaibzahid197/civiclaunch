@@ -1,0 +1,11 @@
+# Non-Functional Requirements
+- NFR-1 Zero cost: static hosting (Cloudflare Pages free), no paid APIs; LLM via visitor key (Otari/OpenRouter free models).
+- NFR-2 Performance: keyless plan rendered < 5 s on broadband after consents; first load < 300 KB JS excl. runtime.
+- NFR-3 Availability: live until ≥ 2027-01-25 (judging end Jan 18 + 1 week per Q&A); target keep through 2027-03.
+- NFR-4 Accessibility: WCAG 2.2 AA, keyboard-complete consent cards, focus management, prefers-reduced-motion.
+- NFR-5 Responsive: 360 px – 1440 px; tested in Chrome desktop + mobile emulation.
+- NFR-6 Honesty: every fact traceable to a source; UNKNOWN shown as such; disclaimer on every page.
+- NFR-7 Determinism: identical facts → identical findings (tested by snapshot).
+- NFR-8 Small-model safe: critical outputs don't depend on LLM; tested with a small free model.
+- NFR-9 Maintainability: rule packs are data (JSON) validated by a schema; one shared engine package copied into each authority site at build.
+- NFR-10 Browser: current Chrome (required), Safari/Firefox best-effort.

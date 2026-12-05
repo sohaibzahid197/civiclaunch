@@ -1,0 +1,16 @@
+{
+  "name": "civiclaunch",
+  "private": true,
+  "type": "module",
+  "description": "CivicLaunch — independent NYC authority agent sites plus a planner, built to the Open Agentic Web MVP Profile 0.3.",
+  "scripts": {
+    "packs": "node rulepacks/build-packs.mjs",
+    "build": "node rulepacks/build-packs.mjs && node scripts/build-all.mjs",
+    "check": "node scripts/build-all.mjs --check",
+    "test": "node --test \"tests/**/*.test.mjs\"",
+    "serve": "node scripts/serve-all.mjs",
+    "build:prod": "TARGET=prod node scripts/build-all.mjs"
+  },
+  "engines": { "node": ">=22" },
+  "license": "Apache-2.0"
+}

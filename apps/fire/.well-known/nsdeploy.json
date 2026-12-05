@@ -1,0 +1,18 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "nyc_fire_cafe_desk",
+      "front_man": "fire_desk",
+      "aliases": [
+        "nyc_fire_cafe_desk",
+        "fire_desk"
+      ],
+      "url": "nyc_fire_cafe_desk"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}

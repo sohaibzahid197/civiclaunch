@@ -1,0 +1,11 @@
+# User Stories
+- US-1 As a would-be café owner I describe my café once, so I don't re-enter facts per department.
+- US-2 As an owner I see which NYC departments are involved and approve each one before it's contacted.
+- US-3 As an owner I see, per department, what applies to *my* plan and why, with the official link.
+- US-4 As an owner I see which steps block others (e.g. Certificate of Occupancy before FDNY hood permit).
+- US-5 As an owner I see where departments' requirements interact or disagree, and what to clarify.
+- US-6 As an owner I get an ordered checklist I can export.
+- US-7 As an owner without an AI key I still get the full plan; with a key I can ask follow-up questions.
+- US-8 As an authority publisher I can publish my rules as data and let any agent site evaluate against them, without hosting a server.
+- US-9 As another agent site I can call an authority network (e.g. a real-estate agent site asking FDNY rules for a listing).
+- US-10 As a judge I can inspect manifests, consent log and raw results in one panel.

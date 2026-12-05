@@ -1,0 +1,18 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "nyc_health_cafe_desk",
+      "front_man": "health_desk",
+      "aliases": [
+        "nyc_health_cafe_desk",
+        "health_desk"
+      ],
+      "url": "nyc_health_cafe_desk"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}

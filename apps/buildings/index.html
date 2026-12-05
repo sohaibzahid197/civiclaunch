@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Buildings desk · CivicLaunch</title>
+<meta name="description" content="Checks a proposed NYC café against the Buildings desk's published rules, with official sources. Unofficial demonstration.">
+<link rel="icon" href="shared/favicon.svg"><link rel="stylesheet" href="shared/tokens.css"><link rel="stylesheet" href="shared/authority.css">
+<style>:root{--authority:#5a3e1b}</style>
+<script type="module" src="site.js"></script></head>
+<body class="authority">
+<div class="unofficial" role="note">Unofficial demonstration built from public NYC sources. Not affiliated with the City of New York. Not legal advice, not a permit.</div>
+<header class="a-head"><div class="wrap"><p class="eyebrow">CivicLaunch authority agent · DOB</p><h1>Buildings desk</h1><p class="lede">Building, occupancy and sign rules from NYC Department of Buildings sources. This site publishes its own rules and agent network; other agent sites, such as the <a href="http://127.0.0.1:8090/">CivicLaunch planner</a>, can ask it to check a café plan.</p>
+<dl class="meta"><div><dt>Rule pack</dt><dd>v1.0.0</dd></div><div><dt>Sources verified</dt><dd>2026-12-05</dd></div><div><dt>Network</dt><dd><code>nyc_buildings_cafe_desk</code></dd></div></dl></div></header>
+<main class="wrap">
+<section aria-labelledby="rules-h"><h2 id="rules-h">Published rules</h2>
+<div class="table-wrap"><table><thead><tr><th>ID</th><th>Rule</th><th>Confidence</th><th>Official source</th></tr></thead><tbody>
+<tr><td><code>DOB.CO_EATING_DRINKING</code></td><td>Get a Certificate of Occupancy (or Schedule A / Letter of No Objection) that allows eating and drinking use</td><td><span class="conf conf-High">High</span></td><td><a href="https://nyc-business.nyc.gov/nycbusiness/description/food-service-establishment-permit" rel="noopener noreferrer" target="_blank">Food Service Establishment Permit</a><br><a href="https://nyc-business.nyc.gov/nycbusiness/description/rangehood-fire-suppression-systems" rel="noopener noreferrer" target="_blank">Rangehood fire suppression systems</a></td></tr>
+<tr><td><code>DOB.CHANGE_OF_USE_FILING</code></td><td>Which DOB filing a change of use or alteration needs</td><td><span class="conf conf-UNKNOWN">UNKNOWN</span></td><td><a href="https://www.nyc.gov/assets/buildings/pdf/code_notes_eatinge_drinking_establishment.pdf" rel="noopener noreferrer" target="_blank">Code notes — eating and drinking establishments</a></td></tr>
+<tr><td><code>DOB.PACO</code></td><td>Place of Assembly Certificate of Operation</td><td><span class="conf conf-Med-High">Med-High</span></td><td><a href="https://www.nyc.gov/site/buildings/property-or-business-owner/place-of-assembly-certificate-of-operation.page" rel="noopener noreferrer" target="_blank">Place of Assembly Certificate of Operation</a></td></tr>
+<tr><td><code>DOB.SIGN_PERMIT</code></td><td>Sign permit</td><td><span class="conf conf-Med-High">Med-High</span></td><td><a href="https://www.nyc.gov/site/buildings/property-or-business-owner/sign-permit.page" rel="noopener noreferrer" target="_blank">Sign permit</a></td></tr>
+<tr><td><code>DOB.ILLUMINATED_SIGN_ANNUAL</code></td><td>Annual Illuminated Sign Permit for projecting illuminated signs</td><td><span class="conf conf-Med">Med</span></td><td><a href="https://www.nyc.gov/site/buildings/property-or-business-owner/business-signs.page" rel="noopener noreferrer" target="_blank">Business signs</a></td></tr>
+<tr><td><code>DOB.GREASE_INTERCEPTOR</code></td><td>Grease interceptor under the Plumbing Code</td><td><span class="conf conf-Med">Med</span></td><td><a href="https://www.nyc.gov/assets/buildings/bldgs_bulletins/bb_2009-004S.pdf" rel="noopener noreferrer" target="_blank">Buildings Bulletin 2009-004S</a></td></tr>
+</tbody></table></div>
+<p class="fine">Rules marked UNKNOWN could not be verified from an official page and are never evaluated as fact.</p></section>
+<section id="assistant" class="assistant" aria-labelledby="assistant-heading">
+  <h2 id="assistant-heading">Ask the Buildings desk</h2>
+  <p>Describe your café plan. The assistant checks it against the rules above and links each source.</p>
+  <p class="assistant-note">Your messages go to the AI provider you choose in the settings below. Nothing is submitted to any city agency.</p>
+  <p id="assistant-status" role="status">Connecting the assistant… If this message stays, the assistant could not load. You can still use the page directly.</p>
+  <div id="agent-app"><div data-ns-slot="header"></div><div class="assistant-panels"><div data-ns-slot="chat"></div><div data-ns-slot="agents"></div></div><div data-ns-slot="settings"></div></div>
+</section>
+<section aria-labelledby="dev-h"><h2 id="dev-h">For agent developers</h2><p>Network URL: <code>http://[::1]:8092/nyc_buildings_cafe_desk</code>. Shared read actions (any origin): <code>evaluate_cafe_proposal</code>, <code>get_policy_sources</code>. Files: <a href="agent-manifest.json">agent-manifest.json</a> · <a href="nyc_buildings_cafe_desk.network.json">nyc_buildings_cafe_desk.network.json</a> · <a href="links.json">links.json</a>.</p></section>
+</main>
+<footer class="wrap fine">CivicLaunch · open-source hackathon project · Buildings desk is not a government website.</footer>
+</body></html>

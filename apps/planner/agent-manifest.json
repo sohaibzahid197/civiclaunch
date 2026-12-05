@@ -1,0 +1,108 @@
+{
+  "brand": "CivicLaunch (unofficial demonstration)",
+  "networks": [
+    {
+      "name": "civiclaunch_planner",
+      "front_man": "launch_planner",
+      "hocon": "./civiclaunch_planner.network.json",
+      "description": "Plan a small café in New York City: four independent authority desks check your plan; CivicLaunch shows what applies, what blocks what, and what to do first. Unofficial demonstration.",
+      "tags": [
+        "agentified-website",
+        "civic",
+        "regulation",
+        "planner",
+        "nyc"
+      ],
+      "sample_queries": [
+        "Why is the Certificate of Occupancy the first step in my plan?",
+        "Ask the Fire safety desk what my hood plan application must include.",
+        "Which of my requirements could not be verified from official sources?",
+        "Can you submit my permit applications for me?"
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [
+    "http://localhost:8091",
+    "http://[::1]:8092",
+    "http://127.0.0.1:8093",
+    "http://localhost:8094"
+  ],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Calls only the four CivicLaunch authority desks in allowed_peers, each after the visitor agrees, plus page-local actions."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "civiclaunch_planner",
+    "front_man": "launch_planner",
+    "available": false,
+    "reason": "This is a static bundle; a public MCP facade requires an application host."
+  },
+  "theme": {
+    "primary": "#17324d"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "civiclaunch_planner",
+        "front_man": "launch_planner",
+        "aliases": [
+          "civiclaunch_planner",
+          "launch_planner"
+        ],
+        "url": "civiclaunch_planner"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "get_current_plan",
+      "draft_clarification_request",
+      "list_authorities"
+    ]
+  },
+  "civiclaunch": {
+    "role": "planner",
+    "authorities": [
+      {
+        "id": "DCP",
+        "network_url": "http://localhost:8091/nyc_zoning_cafe_desk"
+      },
+      {
+        "id": "DOB",
+        "network_url": "http://[::1]:8092/nyc_buildings_cafe_desk"
+      },
+      {
+        "id": "FDNY",
+        "network_url": "http://127.0.0.1:8093/nyc_fire_cafe_desk"
+      },
+      {
+        "id": "DOHMH",
+        "network_url": "http://localhost:8094/nyc_health_cafe_desk"
+      }
+    ],
+    "target": "local"
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "nyc_zoning_cafe_desk",
+      "front_man": "zoning_desk",
+      "aliases": [
+        "nyc_zoning_cafe_desk",
+        "zoning_desk"
+      ],
+      "url": "nyc_zoning_cafe_desk"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}

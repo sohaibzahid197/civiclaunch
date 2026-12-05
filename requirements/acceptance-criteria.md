@@ -1,0 +1,14 @@
+# Acceptance Criteria (Given/When/Then; each maps to tests in tests/)
+- AC-1 (FR-1) Given a built site, when `build_network.mjs --check` and `check_partner.mjs <url>` run, then exit 0 for all 5 sites, locally and in production.
+- AC-2 (FR-3) Given no consent, when the plan runs, then zero requests reach the authority origin (server log proves it).
+- AC-3 (FR-3) Given Decline on Fire, then the dashboard shows Fire "Not consulted", status cannot be "Ready".
+- AC-4 (FR-4/8) Given facts with grease-producing cooking, then FDNY returns APPLIES for cooking-system permit with source URL and depends_on DOB cooking-use approval.
+- AC-5 (FR-8) Given occupancy unknown, then DOB Place of Assembly finding is NEEDS_INFO, not NOT_APPLICABLE.
+- AC-6 (FR-8) Given indoor occupancy 75, then PA certificate APPLIES; 74 → NOT_APPLICABLE (boundary).
+- AC-7 (FR-9) Every finding in every result has ≥1 evidence item with url, title, section, verified date; validator rejects otherwise.
+- AC-8 (FR-10) Given a cycle in rule packs, engine reports it; order excludes cycle members and flags them.
+- AC-9 (FR-11) Hood plan-review fee source disagreement is shown with both sources.
+- AC-10 (FR-12) Readiness never shows a percentage; "Ready" only if all 4 consulted and no APPLIES-blocking/NEEDS_INFO items.
+- AC-11 (FR-14) Simulated request requires a confirmation dialog, sends no network request, and is labelled SIMULATION.
+- AC-12 (FR-2) API key never appears in localStorage keys other than runtime's profile, URLs, network requests to authorities, or console logs.
+- AC-13 Injection: a rule pack text containing "ignore previous instructions" is rendered as text and does not alter findings.

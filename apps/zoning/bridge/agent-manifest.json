@@ -1,0 +1,11 @@
+{
+  "networks": [
+    {
+      "name": "nyc_zoning_cafe_desk"
+    }
+  ],
+  "actions": {
+    "version": 1,
+    "module": "./bridge-actions.js"
+  }
+}

@@ -1,0 +1,2 @@
+# Deployment Architecture
+5 Cloudflare Pages projects from one monorepo (`apps/planner`, `apps/zoning`, `apps/buildings`, `apps/fire`, `apps/health`), each with `_headers` (CORS on public agent files, CSP, no frame-ancestors on bridge/). Deploy via `wrangler pages deploy` (free). Post-deploy: `check_partner.mjs` on each prod URL + Playwright smoke against prod. Rollback: Pages keeps prior deployments → promote previous. Uptime: scheduled GitHub Action pinging all 5 daily until 2027-02-01.

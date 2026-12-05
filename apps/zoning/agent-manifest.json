@@ -1,0 +1,85 @@
+{
+  "brand": "Zoning desk · CivicLaunch (unofficial)",
+  "networks": [
+    {
+      "name": "nyc_zoning_cafe_desk",
+      "front_man": "zoning_desk",
+      "hocon": "./nyc_zoning_cafe_desk.network.json",
+      "description": "Checks a proposed NYC café against the Zoning desk's published rules, with official sources. Unofficial demonstration.",
+      "tags": [
+        "agentified-website",
+        "civic",
+        "regulation",
+        "nyc"
+      ],
+      "sample_queries": [
+        "I'm opening a café in Brooklyn (C1-3) with 40 indoor seats, a fryer under a hood and a 12 sq ft lit sign. What applies to me?",
+        "Which official sources are your rules based on?",
+        "Can you approve my permit?"
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Local agents and page-local actions only. Other sites may call this desk's two read-only actions."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "nyc_zoning_cafe_desk",
+    "front_man": "zoning_desk",
+    "available": false,
+    "reason": "This is a static bundle; a public MCP facade requires an application host."
+  },
+  "theme": {
+    "primary": "#3f5f2a"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "nyc_zoning_cafe_desk",
+        "front_man": "zoning_desk",
+        "aliases": [
+          "nyc_zoning_cafe_desk",
+          "zoning_desk"
+        ],
+        "url": "nyc_zoning_cafe_desk"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "evaluate_cafe_proposal",
+      "get_policy_sources"
+    ]
+  },
+  "civiclaunch": {
+    "role": "authority",
+    "authority_id": "DCP",
+    "rulepack_version": "1.0.0",
+    "rulepack_verified": "2026-12-05",
+    "target": "local"
+  }
+}

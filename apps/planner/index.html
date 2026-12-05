@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CivicLaunch — one café idea, every NYC authority, one clear path</title>
+<meta name="description" content="Plan a small café in New York City. Four independent authority agent sites check your plan against their own published rules; CivicLaunch shows what applies, what blocks what, where requirements collide and what to do first. Unofficial demonstration.">
+<link rel="icon" href="shared/favicon.svg">
+<link rel="stylesheet" href="shared/tokens.css">
+<link rel="stylesheet" href="styles.css">
+<script type="module" src="app.js"></script>
+<script type="module" src="site.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="unofficial" role="note">Unofficial demonstration built from public NYC sources. Not affiliated with the City of New York. Not legal advice. Never an approval.</div>
+
+<header class="topbar">
+  <div class="wrap topbar-in">
+    <a class="brand" href="#top" data-view="landing"><img src="shared/favicon.svg" alt="" width="28" height="28"><span>CivicLaunch</span></a>
+    <nav aria-label="Main">
+      <a href="#how" data-view="landing">How it works</a>
+      <a href="#authorities" data-view="landing">Authorities</a>
+      <button type="button" class="link" id="open-inspector" aria-controls="inspector" aria-expanded="false">Inspector</button>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+<!-- ===== Landing ===== -->
+<section id="view-landing" class="view" data-view-panel="landing">
+  <div class="hero">
+    <div class="wrap hero-in">
+      <div class="hero-copy">
+        <p class="eyebrow">New York City · small café</p>
+        <h1>One café idea.<br>Four city authorities.<br><em>One clear path to opening.</em></h1>
+        <p class="lede">Describe your café once. Independent authority agents — zoning, buildings, fire and food safety — each check it against their own published rules, on their own sites. CivicLaunch shows what applies, what blocks what, where their requirements collide, and what to do first. Every line links to the official source.</p>
+        <div class="cta-row">
+          <button type="button" class="btn btn-primary" id="start">Check my café plan</button>
+          <button type="button" class="btn btn-ghost" id="sample">Try Maria's café (example)</button>
+        </div>
+        <p class="fine">No account, no AI key needed for the plan. Your street address is never asked for.</p>
+      </div>
+      <div class="hero-art" aria-hidden="true">
+        <svg viewBox="0 0 360 300" class="orbit">
+          <circle cx="180" cy="150" r="104" class="orbit-ring"/>
+          <g class="orbit-hub"><rect x="122" y="124" width="116" height="52" rx="12"/><text x="180" y="146">CivicLaunch</text><text x="180" y="163" class="sub">your plan</text></g>
+          <g class="orbit-node n1"><circle cx="180" cy="40" r="30"/><text x="180" y="44">Zoning</text></g>
+          <g class="orbit-node n2"><circle cx="292" cy="150" r="30"/><text x="292" y="154">Buildings</text></g>
+          <g class="orbit-node n3"><circle cx="180" cy="260" r="30"/><text x="180" y="264">Fire</text></g>
+          <g class="orbit-node n4"><circle cx="68" cy="150" r="30"/><text x="68" y="154">Food</text></g>
+          <path d="M180 70 V124 M262 150 H238 M180 230 V176 M98 150 H122" class="orbit-link"/>
+        </svg>
+      </div>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <section id="how" class="band" aria-labelledby="how-h">
+      <h2 id="how-h">Why a network of agents, not one website</h2>
+      <div class="grid3">
+        <article class="card feature"><span class="num">1</span><h3>Each authority runs its own rules</h3><p>Every desk publishes its own agent network and rule pack, and evaluates your plan with its own code on its own site. CivicLaunch cannot rewrite their answers.</p></article>
+        <article class="card feature"><span class="num">2</span><h3>Dependencies across departments</h3><p>Fire won't review your hood plan without a Buildings document; Health won't let you open without a Certificate of Occupancy. CivicLaunch connects those links into one ordered plan.</p></article>
+        <article class="card feature"><span class="num">3</span><h3>Honest about what isn't known</h3><p>Missing facts are asked for, unverified rules stay <em>UNKNOWN</em>, and when two official sources disagree you see both — never a made-up answer or an "approval".</p></article>
+      </div>
+    </section>
+
+    <section id="authorities" class="band" aria-labelledby="auth-h">
+      <h2 id="auth-h">The authority desks</h2>
+      <p class="muted">Each is a separate open agentic website that any agent site can call. They are unofficial demonstrations built from public NYC sources.</p>
+      <div class="grid4" id="authority-list"></div>
+    </section>
+  </div>
+</section>
+
+<!-- ===== Intake ===== -->
+<section id="view-intake" class="view" data-view-panel="intake" hidden>
+  <div class="wrap narrow">
+    <ol class="stepper" aria-label="Progress"><li class="on">Describe</li><li>Consent</li><li>Plan</li></ol>
+    <h1 class="page-h">Describe your café</h1>
+    <p class="muted">Only these facts are shared with the authority desks you approve. Choose “Not sure” when you don't know — the plan will tell you what's needed.</p>
+    <form id="intake" novalidate>
+      <fieldset class="card"><legend>Location</legend>
+        <div class="row2">
+          <label>Borough<select name="borough"><option value="unknown">Not sure</option><option value="manhattan">Manhattan</option><option value="brooklyn">Brooklyn</option><option value="queens">Queens</option><option value="bronx">The Bronx</option><option value="staten_island">Staten Island</option></select></label>
+          <label>Zoning district <span class="opt">e.g. C1-3, M1-1</span><input name="zoning_district" maxlength="12" autocomplete="off" placeholder="Not sure"></label>
+        </div>
+        <p class="hint">Find it on the city's zoning map for your lot. We never ask for your street address.</p>
+      </fieldset>
+      <fieldset class="card"><legend>Premises</legend>
+        <label>Does the space's Certificate of Occupancy already allow eating and drinking use?
+          <span class="seg" role="radiogroup"><label><input type="radio" name="co_allows_eating_drinking" value="yes">Yes</label><label><input type="radio" name="co_allows_eating_drinking" value="no">No</label><label><input type="radio" name="co_allows_eating_drinking" value="unknown" checked>Not sure</label></span></label>
+        <label>Planned work<select name="renovation"><option value="unknown">Not sure</option><option value="none">No work</option><option value="cosmetic">Cosmetic only (paint, furniture)</option><option value="alteration">Alteration (plumbing, walls, hood)</option><option value="change_of_use">Change of use</option></select></label>
+        <div class="row2">
+          <label>Indoor occupancy (people) <input name="indoor_occupancy" type="number" min="0" max="5000" inputmode="numeric" placeholder="Not sure"></label>
+          <label>Outdoor occupancy (people) <input name="outdoor_occupancy" type="number" min="0" max="5000" inputmode="numeric" placeholder="0"></label>
+        </div>
+      </fieldset>
+      <fieldset class="card"><legend>Food &amp; cooking</legend>
+        <label>Cooking equipment<select name="cooking"><option value="unknown">Not sure</option><option value="none">No cooking (pre-made food only)</option><option value="no_exhaust">Espresso, toaster or ventless oven — no hood</option><option value="grease_producing">Fryer, griddle, range or oven under a hood</option></select></label>
+        <div class="row2">
+          <label>Frozen desserts made on site?<select name="frozen_desserts"><option value="no">No</option><option value="yes">Yes</option><option value="unknown">Not sure</option></select></label>
+          <label>Live entertainment?<select name="has_entertainment"><option value="no">No</option><option value="yes">Yes</option><option value="unknown">Not sure</option></select></label>
+        </div>
+      </fieldset>
+      <fieldset class="card"><legend>Signage</legend>
+        <div class="row3">
+          <label>Sign area (sq ft) <input name="sign_area_sqft" type="number" min="0" max="2000" step="0.5" inputmode="decimal" placeholder="0 = no sign"></label>
+          <label>Illuminated?<select name="sign_illuminated"><option value="no">No</option><option value="yes">Yes</option><option value="unknown">Not sure</option></select></label>
+          <label>Projects past the building line?<select name="sign_projects_beyond_building_line"><option value="no">No</option><option value="yes">Yes</option><option value="unknown">Not sure</option></select></label>
+        </div>
+      </fieldset>
+      <p class="form-error" id="intake-error" role="alert" hidden></p>
+      <div class="actions"><button type="button" class="btn btn-ghost" data-go="landing">Back</button><button type="submit" class="btn btn-primary">Review what will be shared →</button></div>
+    </form>
+  </div>
+</section>
+
+<!-- ===== Consent ===== -->
+<section id="view-consent" class="view" data-view-panel="consent" hidden>
+  <div class="wrap">
+    <ol class="stepper" aria-label="Progress"><li class="done">Describe</li><li class="on">Consent</li><li>Plan</li></ol>
+    <h1 class="page-h">Which authority desks may CivicLaunch contact?</h1>
+    <p class="muted">Each desk is a different website. Nothing is sent to a desk until you allow it. Each receives only the facts shown — no name, contact details or address.</p>
+    <div class="consent-grid" id="consent-grid" aria-live="polite"></div>
+    <div class="actions"><button type="button" class="btn btn-ghost" data-go="intake">Edit facts</button><button type="button" class="btn btn-primary" id="to-plan" disabled>See my plan →</button></div>
+  </div>
+</section>
+
+<!-- ===== Dashboard ===== -->
+<section id="view-plan" class="view" data-view-panel="plan" hidden>
+  <div class="wrap">
+    <ol class="stepper" aria-label="Progress"><li class="done">Describe</li><li class="done">Consent</li><li class="on">Plan</li></ol>
+    <div class="readiness card" id="readiness" tabindex="-1"></div>
+    <div class="kpis" id="kpis"></div>
+    <div class="tabs" role="tablist" aria-label="Plan views">
+      <button role="tab" id="tab-steps" aria-controls="panel-steps" aria-selected="true">Action plan</button>
+      <button role="tab" id="tab-map" aria-controls="panel-map" aria-selected="false" tabindex="-1">Dependency map</button>
+      <button role="tab" id="tab-conflicts" aria-controls="panel-conflicts" aria-selected="false" tabindex="-1">Interactions &amp; conflicts</button>
+      <button role="tab" id="tab-authorities" aria-controls="panel-authorities" aria-selected="false" tabindex="-1">By authority</button>
+    </div>
+    <div role="tabpanel" id="panel-steps" aria-labelledby="tab-steps" class="panel"></div>
+    <div role="tabpanel" id="panel-map" aria-labelledby="tab-map" class="panel" hidden><p class="muted">Arrows point from a prerequisite to the step that waits for it. Dashed arrows cross between authorities. Select a step to see its evidence.</p><div class="map-scroll" id="map"></div></div>
+    <div role="tabpanel" id="panel-conflicts" aria-labelledby="tab-conflicts" class="panel" hidden></div>
+    <div role="tabpanel" id="panel-authorities" aria-labelledby="tab-authorities" class="panel" hidden></div>
+    <div class="actions plan-actions"><button type="button" class="btn btn-ghost" data-go="intake">Change facts</button><button type="button" class="btn btn-ghost" id="export">Download plan (Markdown)</button><button type="button" class="btn btn-ghost" id="forget">Delete my data</button></div>
+  </div>
+</section>
+
+<!-- ===== Assistant (chat) ===== -->
+<div class="wrap">
+<section id="assistant" class="assistant card" aria-labelledby="assistant-heading">
+  <div class="assistant-head"><h2 id="assistant-heading">Ask about your plan</h2><span class="pill">Optional · uses your own AI key</span></div>
+  <p>The assistant explains your plan and can ask an authority desk a follow-up question — each desk only after you agree on a card. The plan itself never depends on the AI.</p>
+  <p class="assistant-note">Your messages and your plan go to the AI provider you choose in the settings below. Nothing is sent to any city agency.</p>
+  <p id="assistant-status" role="status">Connecting the assistant… If this message stays, the assistant could not load. The plan still works.</p>
+  <div id="agent-app"><div data-ns-slot="header"></div><div class="assistant-panels"><div data-ns-slot="chat"></div><div data-ns-slot="agents"></div></div><div data-ns-slot="settings"></div></div>
+</section>
+</div>
+</main>
+
+<!-- Evidence drawer -->
+<aside id="drawer" class="drawer" aria-labelledby="drawer-h" hidden>
+  <div class="drawer-in"><button type="button" class="icon-btn" id="drawer-close" aria-label="Close evidence">×</button><div id="drawer-body"></div></div>
+</aside>
+
+<!-- Inspector -->
+<aside id="inspector" class="drawer inspector" aria-labelledby="inspector-h" hidden>
+  <div class="drawer-in"><button type="button" class="icon-btn" id="inspector-close" aria-label="Close inspector">×</button>
+    <h2 id="inspector-h">Technical inspector</h2>
+    <p class="muted">For judges and developers: the open agentic web wiring behind this page.</p>
+    <div id="inspector-body"></div>
+  </div>
+</aside>
+
+<footer class="site-foot"><div class="wrap"><p><strong>CivicLaunch</strong> is an open-source hackathon project for the Open Agentic Web Challenge. It is not a government service and does not provide legal advice or approvals. Always confirm with the official agency.</p><p class="fine"><a href="agent-manifest.json">agent-manifest.json</a> · <a href="civiclaunch_planner.network.json">civiclaunch_planner.network.json</a> · <a href="links.json">links.json</a></p></div></footer>
+</body>
+</html>
