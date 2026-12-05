@@ -125,6 +125,7 @@ export function registerActions(actions) {
 `);
 const routers = ["https://api.otari.ai", "https://eu.api.otari.ai", "https://openrouter.ai", "https://api.openai.com", "https://generativelanguage.googleapis.com"];
 const peers = authorities.map(a => a.origin).join(" ");
+writeFileSync(join(out, "_redirects"), "/bridge/action-bridge.html /bridge/action-bridge 200\n");
 writeFileSync(join(out, "_headers"), headers(site.network) +
   `\n/index.html\n  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' ${peers} ${routers.join(" ")}; frame-src ${peers}; worker-src 'self' blob:; base-uri 'none'; form-action 'self' https://openrouter.ai https://otari.ai; object-src 'none'\n` +
   `/\n  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' ${peers} ${routers.join(" ")}; frame-src ${peers}; worker-src 'self' blob:; base-uri 'none'; form-action 'self' https://openrouter.ai https://otari.ai; object-src 'none'\n`);

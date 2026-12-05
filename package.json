@@ -9,6 +9,7 @@
     "check": "node scripts/build-all.mjs --check",
     "test": "node --test \"tests/**/*.test.mjs\"",
     "serve": "node scripts/serve-all.mjs",
+    "smoke": "node scripts/smoke-live.mjs",
     "build:prod": "TARGET=prod node scripts/build-all.mjs"
   },
   "engines": { "node": ">=22" },

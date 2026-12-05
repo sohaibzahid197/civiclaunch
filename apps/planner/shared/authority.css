@@ -104,3 +104,8 @@ body > dialog button { margin-right: 8px; }
   .assistant-review dl { grid-template-columns: 1fr; gap: 0; }
   .assistant-review dd { margin-bottom: 8px; }
 }
+/* The reference chat UI is light-only: keep it light in dark mode so its text stays readable. */
+@media (prefers-color-scheme:dark){
+  .assistant,.assistant-review{color-scheme:light;background:#fbfaf7;color:#1f2328;border-color:#d8dde3;
+    --ink:#1f2328;--ink-2:#3d4650;--ink-3:#57606a;--card:#fff;--paper:#fbfaf7;--line:#d8dde3}
+}

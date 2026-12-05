@@ -187,7 +187,8 @@ ${rows}
 <footer class="wrap fine">CivicLaunch · open-source hackathon project · ${esc(site.label)} is not a government website.</footer>
 </body></html>
 `);
-  writeFileSync(join(out, "_headers"), headers(site.network));
+  writeFileSync(join(out, "_redirects"), "/bridge/action-bridge.html /bridge/action-bridge 200\n");
+writeFileSync(join(out, "_headers"), headers(site.network));
   console.log(`generated ${site.dir} (${TARGET})`);
 }
 
