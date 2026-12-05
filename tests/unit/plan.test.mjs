@@ -22,7 +22,7 @@ test("cross-authority interactions found with evidence on both sides", () => {
 });
 test("AC-9 source disagreements surface (hood fee, PACO validity)", () => {
   const ids = buildPlan(consultAll(complete)).conflicts.filter(c => c.kind === "source_disagreement").map(c => c.id);
-  assert.ok(ids.includes("FDNY.HOOD_PLAN_FEE")); assert.ok(ids.includes("DOB.PACO_VALIDITY"));
+  assert.ok(!ids.includes("FDNY.HOOD_PLAN_FEE")); assert.ok(ids.includes("DOB.PACO_VALIDITY"));
 });
 test("PACO → FDNY PA inspection interaction only when occupancy ≥ 75", () => {
   const big = buildPlan(consultAll({ ...complete, indoor_occupancy: 80 }));

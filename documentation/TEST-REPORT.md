@@ -30,3 +30,17 @@ All results below were executed in this session. Nothing is projected.
 | L3 | Dark mode contrast audit of planner plan view (WCAG AA) | PASS: 0 failures (chat panel fixed to stay light) |
 | L4 | Keyboard: skip link, visible focus ring on Tab | PASS |
 | L5 | Bugs found & fixed: deploy uploaded local build; Cloudflare `.html` → 308 redirect on bridge (fixed with `_redirects` rewrite); unreadable chat panel in dark mode | FIXED |
+
+# Completion pass — 2026-12-05
+| # | Test | Result |
+|---|---|---|
+| C1 | Official-source re-verification of all 18 rules + 2 conflicts (`research/source-reverification-2026-12-05.md`) | 12 confirmed, 5 partly, 1 changed, 0 unreachable. All 6 fixes applied (grease bulletin superseded → Plumbing Code + DEP rule; hood fee $375 + $525 CTA; PACO wording + new evidence; illuminated sign "may also be required"; FDNY PA permit wording + 311 evidence; change-of-use note). "$375 vs $210" removed: $210 + $165 processing = $375, not a disagreement. PA validity conflict kept with 311 evidence. |
+| C2 | `npm test` | 31/31 PASS |
+| C3 | `npm run e2e` (12 browser tests, system Chrome): no contact before consent; happy path; decline → never contacted + "Not consulted"; offline desk → "Could not be reached" + Try again; missing facts → "Insufficient information"; evidence links official; Markdown export; simulation sends 0 requests; Delete my data; 375 px no overflow; dark mode WCAG AA; 4 authority pages load | 12/12 PASS (local) |
+| C4 | `npm run smoke` (live) | 26/26 PASS |
+| C5 | `BASE=https://civiclaunch.pages.dev npm run e2e` (live) | NOT CONCLUSIVE: this Mac's network resets Chrome connections in bursts (github.com and wikipedia.org failed the same way in the same run). Live journey passed earlier in the in-app browser (4/4 desks, same plan). Re-run from a stable network. |
+
+## Remaining honest gaps
+- Chat path with a real LLM key: user test.
+- Safari/Firefox not tested (no extra browser downloads).
+- Live E2E needs a stable network run.

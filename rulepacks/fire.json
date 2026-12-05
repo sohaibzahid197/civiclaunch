@@ -21,14 +21,15 @@
       "depends_on": [
         "DOB.CO_EATING_DRINKING"
       ],
-      "summary": "Since 8/2/21 the rangehood plan application must include DOB documentation approving commercial cooking use of the space: CO, Schedule A or Letter of No Objection.",
+      "summary": "The rangehood plan application must include DOB documentation approving commercial cooking use of the space: CO, Schedule A or Letter of No Objection.",
       "applies_because": "A new hood system needs plan review, and FDNY requires Buildings' cooking-use approval in the application.",
       "documents": [
         "DOB CO / Schedule A / Letter of No Objection allowing commercial cooking",
         "Rangehood plan (form TM-R2)"
       ],
       "fees": [
-        "Plan review fee: $375 or $210 — official sources disagree (see source conflicts)"
+        "$375 for a new application (TM-R2: $210 application + $165 document processing)",
+        "$525 Complex Technical Analysis fee, if required"
       ],
       "next_action": "Submit the rangehood plan with the DOB cooking-use document attached.",
       "evidence": [
@@ -48,7 +49,7 @@
           "section": "Form (dated 02/23/21)",
           "verified": "2026-12-05",
           "confidence": "Med",
-          "limitation": "Form fee differs from current page."
+          "limitation": "Form lists $210 + $165 processing = $375."
         }
       ]
     },
@@ -131,7 +132,7 @@
       "depends_on": [
         "DOB.PACO"
       ],
-      "summary": "Where a Place of Assembly certificate applies, FDNY inspects within the first year.",
+      "summary": "FDNY inspects within the first year and issues an annual Place of Assembly Permit, renewed after annual inspections.",
       "applies_because": "Your occupancy makes the café a Place of Assembly.",
       "not_applicable_because": "Your occupancy is below the Place of Assembly thresholds.",
       "next_action": "Keep the capacity sign and certificate posted and be ready for an FDNY inspection in year one.",
@@ -140,52 +141,22 @@
           "org": "NYC Department of Buildings",
           "title": "Place of Assembly Certificate of Operation",
           "url": "https://www.nyc.gov/site/buildings/property-or-business-owner/place-of-assembly-certificate-of-operation.page",
+          "section": "FDNY permit",
+          "verified": "2026-12-05",
+          "confidence": "Med",
+          "limitation": "DOB page: FDNY issues a Place of Assembly Permit within one year."
+        },
+        {
+          "org": "NYC 311",
+          "title": "Place of Assembly certificate",
+          "url": "https://portal.311.nyc.gov/article/?kanumber=KA-02099",
           "section": "FDNY inspection",
           "verified": "2026-12-05",
           "confidence": "Med",
-          "limitation": "Stated on the DOB page, not an FDNY page."
+          "limitation": "311: FDNY must inspect before the first year ends."
         }
       ]
     }
   ],
-  "source_conflicts": [
-    {
-      "id": "FDNY.HOOD_PLAN_FEE",
-      "title": "Rangehood plan review fee",
-      "rule_ids": [
-        "FDNY.HOOD_PLAN"
-      ],
-      "values": [
-        {
-          "value": "$375",
-          "note": "Current NYC Business page"
-        },
-        {
-          "value": "$210",
-          "note": "TM-R2 form dated 02/23/21"
-        }
-      ],
-      "evidence": [
-        {
-          "org": "FDNY (via NYC Business)",
-          "title": "Rangehood fire suppression systems",
-          "url": "https://nyc-business.nyc.gov/nycbusiness/description/rangehood-fire-suppression-systems",
-          "section": "Fees",
-          "verified": "2026-12-05",
-          "confidence": "Med",
-          "limitation": "Official page wording obtained via search result on the official domain; full page not fetched. Re-verify before relying on it."
-        },
-        {
-          "org": "FDNY",
-          "title": "TM-R2 form",
-          "url": "https://www.nyc.gov/assets/fdny/downloads/pdf/business/tm-r2-application-for-rangehood-plan-review.pdf",
-          "section": "Fee line",
-          "verified": "2026-12-05",
-          "confidence": "Med",
-          "limitation": "Older form."
-        }
-      ],
-      "resolution": "The newer page is more likely current; confirm with FDNY before paying."
-    }
-  ]
+  "source_conflicts": []
 }

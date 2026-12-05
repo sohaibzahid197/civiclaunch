@@ -67,7 +67,7 @@ export default {
           "section": "Whole document",
           "verified": "2026-12-05",
           "confidence": "Low",
-          "limitation": "PDF retrieved but not text-extracted; trigger UNKNOWN."
+          "limitation": "Code Notes dated 12.2015 use the pre-City of Yes use groups and do not mention AC 28-118; filing trigger UNKNOWN."
         }
       ]
     },
@@ -96,11 +96,11 @@ export default {
       "affects": [
         "FDNY.PA_INSPECTION"
       ],
-      "summary": "Spaces with indoor or roof occupancy of 75 or more, or outdoor occupancy of 200 or more, need a Place of Assembly Certificate of Operation, filed in DOB NOW: Build. It is not issued without a valid CO or TCO.",
+      "summary": "Spaces with indoor or roof occupancy of 75 or more, or outdoor occupancy of 200 or more, need a Place of Assembly Certificate of Operation, filed in DOB NOW: Build. Roof terraces count toward indoor occupancy.",
       "applies_because": "Your planned occupancy reaches the 75 indoor / 200 outdoor threshold.",
       "not_applicable_because": "Your planned occupancy is below 75 indoor and 200 outdoor.",
       "documents": [
-        "Valid CO or TCO",
+        "Certificate of Occupancy for the space (assumed prerequisite; not stated on the pages checked)",
         "Posted capacity sign and certificate"
       ],
       "fees": [
@@ -116,6 +116,15 @@ export default {
           "verified": "2026-12-05",
           "confidence": "Med-High",
           "limitation": "Validity period differs between sources (see source conflicts)."
+        },
+        {
+          "org": "NYC Department of Buildings",
+          "title": "Project categories: Place of Assembly",
+          "url": "https://www.nyc.gov/site/buildings/dob/project-categories-paco.page",
+          "section": "Thresholds",
+          "verified": "2026-12-05",
+          "confidence": "Med-High",
+          "limitation": "No fee published."
         }
       ]
     },
@@ -179,7 +188,7 @@ export default {
       "depends_on": [
         "DOB.SIGN_PERMIT"
       ],
-      "summary": "Signs that are illuminated and extend beyond the building line need an annual illuminated sign permit.",
+      "summary": "An Illuminated Sign Permit may also be required for illuminated signs that extend beyond the building line; DOB says it is renewed and billed annually.",
       "applies_because": "Your sign is illuminated and projects beyond the building line.",
       "fees": [
         "Fee: UNKNOWN (not verified)"
@@ -188,12 +197,12 @@ export default {
       "evidence": [
         {
           "org": "NYC Department of Buildings",
-          "title": "Business signs",
-          "url": "https://www.nyc.gov/site/buildings/property-or-business-owner/business-signs.page",
-          "section": "Illuminated signs",
+          "title": "Sign permit",
+          "url": "https://www.nyc.gov/site/buildings/property-or-business-owner/sign-permit.page",
+          "section": "Illuminated Sign Permit",
           "verified": "2026-12-05",
           "confidence": "Med",
-          "limitation": "Official page wording obtained via search result on the official domain; full page not fetched. Re-verify before relying on it."
+          "limitation": "DOB says it \"may also be required\"; exact trigger not detailed."
         }
       ]
     },
@@ -207,19 +216,28 @@ export default {
         "value": "grease_producing"
       },
       "confidence": "Med",
-      "summary": "Grease interceptor installation follows Plumbing Code PC 1003.3, tied to DEP rule 15 RCNY 19-11 through DOB Buildings Bulletin 2009-004.",
+      "summary": "Grease interceptors must meet the NYC Plumbing Code (PC 1003) and DEP rule 15 RCNY 19-11. Older DOB bulletins on this (2009-004, 2010-028) are superseded or rescinded for current projects.",
       "applies_because": "You plan grease-producing cooking.",
       "not_applicable_because": "You do not plan grease-producing cooking.",
       "next_action": "Have a licensed plumber size and install a grease interceptor as part of the renovation.",
       "evidence": [
         {
           "org": "NYC Department of Buildings",
-          "title": "Buildings Bulletin 2009-004S",
-          "url": "https://www.nyc.gov/assets/buildings/bldgs_bulletins/bb_2009-004S.pdf",
+          "title": "Buildings Bulletin 2014-023 (rescinds 2010-028)",
+          "url": "https://www.nyc.gov/assets/buildings/bldgs_bulletins/bb_2014-023.pdf",
           "section": "Grease interceptors",
           "verified": "2026-12-05",
           "confidence": "Med",
-          "limitation": "Official page wording obtained via search result on the official domain; full page not fetched. Re-verify before relying on it."
+          "limitation": "Current Plumbing Code section text not re-checked."
+        },
+        {
+          "org": "NYC Department of Buildings",
+          "title": "Buildings Bulletin 2009-004S (superseded)",
+          "url": "https://www.nyc.gov/assets/buildings/bldgs_bulletins/bb_2009-004S.pdf",
+          "section": "History",
+          "verified": "2026-12-05",
+          "confidence": "Low",
+          "limitation": "Superseded; shown for history only."
         }
       ]
     }
@@ -234,11 +252,11 @@ export default {
       "values": [
         {
           "value": "1 year",
-          "note": "Stated on one official page"
+          "note": "Two DOB pages"
         },
         {
-          "value": "Non-expiring",
-          "note": "Stated on the 311 page"
+          "value": "Does not expire",
+          "note": "NYC 311 article KA-02099"
         }
       ],
       "evidence": [
@@ -249,10 +267,19 @@ export default {
           "section": "Validity",
           "verified": "2026-12-05",
           "confidence": "Med",
-          "limitation": "Two official pages disagree."
+          "limitation": "DOB pages say one year."
+        },
+        {
+          "org": "NYC 311",
+          "title": "Place of Assembly certificate",
+          "url": "https://portal.311.nyc.gov/article/?kanumber=KA-02099",
+          "section": "Validity",
+          "verified": "2026-12-05",
+          "confidence": "Med",
+          "limitation": "311 says the certificate does not expire."
         }
       ],
-      "resolution": "Ask DOB which applies to your certificate."
+      "resolution": "Both agree the FDNY Place of Assembly Permit is renewed every year. Ask DOB whether the certificate itself expires."
     }
   ]
 };
