@@ -53,3 +53,8 @@ All results below were executed in this session. Nothing is projected.
 | N3 | Live journey in the user's real Chrome after fix, 3 runs | 3/3 PASS: 4/4 desks, "Important blockers identified", 13 steps, 1 blocker, 3 gates, 4 interactions & conflicts |
 | N4 | Local `npm run e2e` (offline-desk test now waits for the retries) | 12/12 PASS |
 | N5 | Live automated headless suite from this Mac | Inconclusive: swings between pass and fail with the network; single tests pass in isolation. Test loader now retries network-level page-load failures. |
+
+# CI on GitHub Actions (stable network) — 2026-12-05
+Run https://github.com/sohaibzahid197/civiclaunch/actions/runs/47545821687 — all green:
+unit 31/31 · official build check ×5 OK · browser tests (local) 12/12 · live smoke 26/26 · **browser tests (live) 12/12**.
+This confirms the live failures from the developer's Mac (N5) were that network, not the app. The workflow re-runs on every push and daily.
