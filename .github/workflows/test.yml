@@ -1,0 +1,30 @@
+name: tests
+on:
+  push:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 6 * * *"   # daily check that the live sites still work
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm ci
+      - name: Reference runtime and official checks (spec commit ffae6f28)
+        run: |
+          git clone https://github.com/cognizant-ai-labs/agentic-web research/sources/agentic-web
+          git -C research/sources/agentic-web checkout ffae6f28
+      - run: npm test
+      - run: npm run check
+      - name: Browser tests (local sites)
+        run: npm run e2e
+      - name: Live smoke (deployed sites)
+        run: npm run smoke
+      - name: Browser tests (live sites)
+        run: npm run e2e
+        env: { BASE: "https://civiclaunch.pages.dev" }
