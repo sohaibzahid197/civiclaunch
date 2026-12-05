@@ -44,3 +44,12 @@ All results below were executed in this session. Nothing is projected.
 - Chat path with a real LLM key: user test.
 - Safari/Firefox not tested (no extra browser downloads).
 - Live E2E needs a stable network run.
+
+# Network resilience — 2026-12-05
+| # | Test | Result |
+|---|---|---|
+| N1 | Live journey in the user's real Chrome, before fix | 2/4 desks answered: connections were reset (`ERR_CONNECTION_RESET`) on this Mac's network |
+| N2 | Fix: planner retries a desk up to 2 more times (0.7 s, 1.4 s back-off; 12 s per try) on connection failures only; a desk that answers without the read action is never retried. Same approved request, same origin — no new contact. | Implemented, deployed |
+| N3 | Live journey in the user's real Chrome after fix, 3 runs | 3/3 PASS: 4/4 desks, "Important blockers identified", 13 steps, 1 blocker, 3 gates, 4 interactions & conflicts |
+| N4 | Local `npm run e2e` (offline-desk test now waits for the retries) | 12/12 PASS |
+| N5 | Live automated headless suite from this Mac | Inconclusive: swings between pass and fail with the network; single tests pass in isolation. Test loader now retries network-level page-load failures. |

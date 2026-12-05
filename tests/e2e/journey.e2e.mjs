@@ -12,6 +12,8 @@ const BASE = process.env.BASE || SITES.planner.local;
 const DESKS = Object.entries(SITES).filter(([k]) => k !== "planner").map(([k, s]) => ({ key: k, origin: new URL(LIVE ? s.prod : s.local).origin }));
 let server, browser;
 const wait = ms => new Promise(r => setTimeout(r, ms));
+// Retries only network-level failures of the first page load (flaky connections), never app errors.
+async function goto(page, url) { for (let i = 0; ; i++) { try { return await page.goto(url); } catch (e) { if (i >= 4 || !/net::ERR_/.test(String(e))) throw e; await wait(1500); } } }
 
 before(async () => {
   if (!LIVE) {
@@ -29,7 +31,7 @@ async function open(opts = {}) {
   page.on("pageerror", e => errors.push(String(e)));
   page.on("console", m => { if (m.type() === "error" && !/favicon|ERR_FAILED|net::/.test(m.text())) errors.push(m.text()); });
   ctx.on("request", r => { const o = new URL(r.url()).origin; if (DESKS.some(d => d.origin === o)) deskRequests.push(r.url()); });
-  await page.goto(BASE);
+  await goto(page, BASE);
   return { ctx, page, errors, deskRequests };
 }
 async function toConsent(page) {
@@ -85,7 +87,7 @@ test("an unreachable desk is reported, not hidden", async () => {
   await ctx.route(`${DESKS[2].origin}/**`, r => r.abort());   // fire offline
   await toConsent(page); await allowAll(page);
   const card = page.locator("#consent-grid").getByText("Could not be reached");
-  await card.waitFor({ timeout: 30000 });
+  await card.waitFor({ timeout: 60000 });
   assert.ok(await page.getByRole("button", { name: "Try again" }).isVisible());
   await toPlan(page);
   assert.match(await page.locator("#readiness").innerText(), /Insufficient information[\s\S]*Not consulted: Fire safety desk/);
@@ -183,7 +185,7 @@ test("each authority site loads its rules and chat with no errors", async () => 
   for (const d of DESKS) {
     const ctx = await browser.newContext(); const page = await ctx.newPage(); const errors = [];
     page.on("pageerror", e => errors.push(String(e)));
-    await page.goto(d.origin + "/");
+    await goto(page, d.origin + "/");
     await page.locator("table").first().waitFor();
     assert.ok(await page.locator("table tbody tr").count() >= 3, `${d.key}: rules table`);
     assert.match(await page.locator("body").innerText(), /Unofficial|unofficial/);
