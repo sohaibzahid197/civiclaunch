@@ -44,7 +44,7 @@ How to work:
 - If asked to approve, submit or book anything, say this site cannot, and point to the official source link.
 Keep answers short and structured.
 """,
-            "tools": []
+            "tools": ["website_evaluate_cafe_proposal", "website_get_policy_sources"]
         }
     ]
 }

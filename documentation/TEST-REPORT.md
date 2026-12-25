@@ -58,3 +58,20 @@ All results below were executed in this session. Nothing is projected.
 Run https://github.com/sohaibzahid197/civiclaunch/actions/runs/47545821687 — all green:
 unit 31/31 · official build check ×5 OK · browser tests (local) 12/12 · live smoke 26/26 · **browser tests (live) 12/12**.
 This confirms the live failures from the developer's Mac (N5) were that network, not the app. The workflow re-runs on every push and daily.
+
+# Chat, official validator and runtime update — 2026-12-26
+The chat tests replace the AI provider inside the browser with a scripted model: no real AI call, key or quota. Consent cards, the desks' own agents, bridges and rules are real.
+
+| # | Test | Result |
+|---|---|---|
+| V1 | Official `conformance/check_site.mjs` on the 5 live sites (version deployed 2026-12-05) | PASS x5. The real-model request was skipped (no key set) |
+| V2 | Same validator on the 5 local sites, new version | PASS x5 (one warning each: local sites are not HTTPS) |
+| V3 | `tests/e2e/chat.e2e.mjs`: plan answer; approved desk; declined desk; all four desks; fifth call refused; repeat call refused; reload keeps the plan; tampered saved data not trusted; provider errors 401, 429, 500 | 10/10 PASS (local) |
+| V4 | `npm test` / `npm run check` / `journey.e2e.mjs`, new version | 31/31, OK x5, 12/12 PASS (local) |
+| V5 | `npm run smoke` on the live sites (old version) | PASS |
+
+Bug found and fixed: saving an AI key reloads the page and lost the plan, so the chat answered "no plan yet". Every visitor who added a key after making a plan would have hit it. **The live sites still have this bug until the next deploy.**
+
+Correction: the statement above that the workflow "re-runs on every push and daily" is wrong. Only one run exists, started by hand on 2026-12-05. The cause is not known yet.
+
+Still open: deploy the new version and repeat the live tests; Safari and Firefox; a real AI model; the time limit on a whole chat turn; a desk going offline during a chat.

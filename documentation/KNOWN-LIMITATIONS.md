@@ -1,4 +1,7 @@
 # Known Limitations
+- The chat has been tested only with a scripted model. No real AI model has been tried yet (needs the owner's own key).
+- Safari and Firefox are not tested yet. The CI workflow is set up to run both engines.
+- The plan is kept in sessionStorage: it survives a reload but not closing the tab. The form's facts are kept in localStorage.
 - One city (NYC), one business type (small café), 4 authorities; waste/sanitation deferred (weak evidence).
 - Many NYC rules come from official pages read via search results, not full fetches; marked in each rule's limitation and must be re-verified (scheduled Dec 15 and Jan 4).
 - Zoning: use-table per district is not parsed; CivicLaunch tells the owner to confirm, never asserts a district allows the use.

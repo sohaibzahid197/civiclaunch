@@ -3,28 +3,48 @@ on:
   push:
   workflow_dispatch:
   schedule:
-    - cron: "0 6 * * *"   # daily check that the live sites still work
+    - cron: "17 6 * * *"   # daily check that the live sites still work
 permissions:
   contents: read
+env:
+  SPEC: 2775370b   # cognizant-ai-labs/agentic-web commit: runtime, build checks, Stage 1 validator
 jobs:
-  test:
+  unit:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
       - run: npm ci
-      - name: Reference runtime and official checks (spec commit ffae6f28)
-        run: |
-          git clone https://github.com/cognizant-ai-labs/agentic-web research/sources/agentic-web
-          git -C research/sources/agentic-web checkout ffae6f28
+      - run: git clone -q https://github.com/cognizant-ai-labs/agentic-web research/sources/agentic-web && git -C research/sources/agentic-web checkout -q $SPEC
       - run: npm test
       - run: npm run check
-      - name: Browser tests (local sites)
-        run: npm run e2e
-      - name: Live smoke (deployed sites)
+      - name: Live smoke
         run: npm run smoke
-      - name: Browser tests (live sites)
-        run: npm run e2e
-        env: { BASE: "https://civiclaunch.pages.dev" }
+      - name: Official Stage 1 validator on the live sites
+        run: |
+          for h in civiclaunch civiclaunch-zoning civiclaunch-buildings civiclaunch-fire civiclaunch-health; do
+            node research/sources/agentic-web/conformance/check_site.mjs https://$h.pages.dev/ | grep -E "^(FAIL|WARN|Result)"
+          done
+        shell: bash -eo pipefail {0}
+  browsers:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, firefox, webkit]
+        target: [local, live]
+    env:
+      ENGINE: ${{ matrix.engine }}
+      BASE: ${{ matrix.target == 'live' && 'https://civiclaunch.pages.dev' || '' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm ci
+      - run: git clone -q https://github.com/cognizant-ai-labs/agentic-web research/sources/agentic-web && git -C research/sources/agentic-web checkout -q $SPEC
+      - if: matrix.engine != 'chromium'
+        run: npx playwright-core install --with-deps ${{ matrix.engine }}
+      - run: npm run e2e

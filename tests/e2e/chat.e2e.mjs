@@ -1,0 +1,190 @@
+// Chat path end to end with a scripted model. The provider is replaced INSIDE the browser
+// (request interception), so no real AI service is called and no key or quota is used.
+// Everything else is real: consent cards, the partner desk's own network, its bridge and its rules.
+import { test, before, after } from "node:test";
+import assert from "node:assert/strict";
+import { spawn } from "node:child_process";
+import * as pw from "playwright-core";
+import { SITES } from "../../scripts/sites.mjs";
+
+const LIVE = !!process.env.BASE;
+const BASE = process.env.BASE || SITES.planner.local;
+const ENGINE = process.env.ENGINE || "chromium";
+const KEY = "stand-in-key-not-real-0123456789";
+const PROVIDER = "https://api.otari.ai";
+const desk = k => new URL(LIVE ? SITES[k].prod : SITES[k].local).origin;
+const FACTS = { business_type: "cafe", borough: "brooklyn", cooking: "grease_producing", indoor_occupancy: 80 };
+const wait = ms => new Promise(r => setTimeout(r, ms));
+let server, browser;
+
+before(async () => {
+  if (!LIVE && !(await fetch(BASE).then(r => r.ok, () => false))) {
+    server = spawn("node", ["scripts/serve-all.mjs"], { stdio: "ignore" });
+    for (let i = 0; i < 60; i++) { if (await fetch(desk("health")).then(r => r.ok, () => false)) break; await wait(250); }
+  }
+  browser = await pw[ENGINE].launch(ENGINE === "chromium" ? { channel: "chrome", headless: true, args: ["--disable-quic"] } : { headless: true });
+});
+after(async () => { await browser?.close(); server?.kill(); });
+
+const sse = (route, delta, finish) => route.fulfill({
+  status: 200, headers: { "content-type": "text/event-stream", "access-control-allow-origin": "*" },
+  body: `data: ${JSON.stringify({ model: "scripted", choices: [{ index: 0, delta, finish_reason: null }] })}\n\ndata: ${JSON.stringify({ model: "scripted", choices: [{ index: 0, delta: {}, finish_reason: finish }] })}\n\ndata: [DONE]\n\n`,
+});
+let callNo = 0;
+const say = (route, content) => sse(route, { role: "assistant", content }, "stop");
+const call = (route, ...calls) => sse(route, { role: "assistant", tool_calls: calls.map(([name, args], index) => ({ index, id: `c${++callNo}`, type: "function", function: { name, arguments: JSON.stringify(args) } })) }, "tool_calls");
+
+/** Open the planner, load Maria's plan, save the stand-in key. `planner(ctx)` scripts the planner's model. */
+async function openChat(planner, { status = 200 } = {}) {
+  const ctx = await browser.newContext(); const page = await ctx.newPage();
+  const log = { model: [], keyLeaks: [], desk: [] };
+  ctx.on("request", r => {
+    const u = new URL(r.url());
+    if (u.origin !== PROVIDER && (r.url().includes(KEY) || (r.postData() || "").includes(KEY) || (r.headers().authorization || "").includes(KEY))) log.keyLeaks.push(r.url());
+    for (const k of ["zoning", "buildings", "fire", "health"]) if (u.origin === desk(k)) log.desk.push(k);
+  });
+  await ctx.route(`${PROVIDER}/**`, async route => {
+    const req = route.request();
+    if (req.method() === "OPTIONS") return route.fulfill({ status: 204, headers: { "access-control-allow-origin": "*", "access-control-allow-headers": "*", "access-control-allow-methods": "*" } });
+    if (!req.url().endsWith("/chat/completions")) return route.fulfill({ status: 200, headers: { "access-control-allow-origin": "*" }, contentType: "application/json", body: '{"data":[]}' });
+    const body = req.postDataJSON(); log.model.push(body);
+    if (status !== 200) return route.fulfill({ status, headers: { "access-control-allow-origin": "*" }, contentType: "application/json", body: '{"error":{"message":"scripted failure"}}' });
+    const system = body.messages.filter(m => m.role === "system").map(m => m.content).join("\n");
+    const lastUser = body.messages.map(m => m.role).lastIndexOf("user");
+    const results = body.messages.slice(lastUser + 1).filter(m => m.role === "tool").map(m => String(m.content));
+    // A desk's own agent: always runs the desk's own rules, then reports the rule ids it got back.
+    if (/You are the (Zoning|Buildings|Fire safety|Food safety) desk/.test(system)) {
+      if (!results.length) return call(route, ["website_evaluate_cafe_proposal", { facts: FACTS }]);
+      return say(route, `Desk rules: ${[...new Set(results.join(" ").match(/[A-Z]{3,5}\.[A-Z_]{4,}/g) || ["none"])].join(", ")}`);
+    }
+    return planner({ route, results, body });
+  });
+  for (let i = 0; ; i++) { try { await page.goto(BASE); break; } catch (e) { if (i >= 4 || !/net::ERR_/.test(String(e))) throw e; await wait(1500); } }
+  await page.getByRole("button", { name: /Maria/ }).click();
+  await page.getByRole("button", { name: /Review what will be shared/ }).click();
+  for (let i = 0; i < 4; i++) await page.getByRole("button", { name: "Allow once" }).first().click();
+  await page.getByRole("button", { name: /See my plan/ }).click({ timeout: 45000 });
+  await page.locator("#ns-key").evaluate(e => { for (let p = e; p; p = p.parentElement) if (p.tagName === "DETAILS") p.open = true; });
+  await page.locator("#ns-key").fill(KEY);
+  await page.getByRole("button", { name: /Save and start/i }).click();
+  await wait(1200);
+  log.desk.length = 0; log.model.length = 0;
+  const ask = async text => { await page.locator("#ns-input").fill(text); await page.locator("#ns-send").click(); };
+  const chat = page.locator("#ns-msgs");
+  return { ctx, page, log, ask, chat };
+}
+const seen = (chat, text, timeout = 45000) => chat.getByText(text).last().waitFor({ timeout });
+
+test("chat answers from the plan the code computed", async () => {
+  const { ctx, log, ask, chat } = await openChat(({ route, results }) => results.length
+    ? say(route, `ANSWER ${/Important blockers identified/.test(results[0]) && /DOB\.CO_EATING_DRINKING/.test(results[0]) ? "sees the CO blocker" : "no plan: " + results[0].slice(0, 200)}`)
+    : call(route, ["website_get_current_plan", {}]));
+  await ask("What is blocking my café?");
+  await seen(chat, /ANSWER/);
+  assert.match(await chat.innerText(), /ANSWER sees the CO blocker/);
+  assert.equal(log.desk.length, 0, "no desk contacted for a plan question");
+  assert.deepEqual(log.keyLeaks, []);
+  await ctx.close();
+});
+
+test("approving a desk in chat runs that desk's own agent and rules", async () => {
+  const { ctx, page, log, ask, chat } = await openChat(({ route, results }) => results.length
+    ? say(route, `RELAYED ${results[0]}`)
+    : call(route, ["nyc_fire_cafe_desk", { request: "Brooklyn cafe, 80 indoor, grease cooking. What applies?" }]));
+  await ask("Ask the Fire desk about my hood.");
+  const allow = page.locator('.ns-consent-actions [data-d="allow"]'); await allow.waitFor({ timeout: 30000 });
+  assert.equal(log.model.length, 1, "the desk's agent did not run before approval");
+  assert.equal(log.desk.length, 0, "the desk was not contacted before approval");
+  assert.match(await page.locator("#ns-msgs").innerText(), /Contact Fire safety desk/);
+  await allow.click();
+  await seen(chat, /RELAYED/);
+  const text = await chat.innerText();
+  assert.match(text, /FDNY\.HOOD_PLAN/); assert.match(text, /FDNY\.PA_INSPECTION/);
+  assert.ok(log.desk.length && log.desk.every(k => k === "fire"), `contacted: ${[...new Set(log.desk)]}`);
+  assert.deepEqual(log.keyLeaks, [], "the key went only to the provider");
+  await ctx.close();
+});
+
+test("declining a desk in chat contacts nobody", async () => {
+  const { ctx, page, log, ask, chat } = await openChat(({ route, results }) => results.length
+    ? say(route, `AFTER ${results[0]}`) : call(route, ["nyc_health_cafe_desk", { request: "What applies?" }]));
+  await ask("Ask the Food desk.");
+  await page.locator('.ns-consent-actions [data-d="decline"]').click({ timeout: 30000 });
+  await seen(chat, /AFTER/);
+  assert.match(await chat.innerText(), /AFTER .*declined/i);
+  assert.equal(log.desk.length, 0);
+  await ctx.close();
+});
+
+test("one message can reach all four desks, and each only once", async () => {
+  let round = 0;
+  const { ctx, page, log, ask, chat } = await openChat(({ route, results }) => {
+    round++;
+    if (round === 1) return call(route, ...["zoning", "buildings", "fire", "health"].map(k => [`nyc_${k}_cafe_desk`, { request: "Brooklyn cafe. What applies?" }]));
+    if (round === 2) return call(route, ["nyc_fire_cafe_desk", { request: "Again?" }]);
+    return say(route, `TOTAL ${results.length} || ${results.join(" || ")}`);
+  });
+  await ask("Ask all four desks.");
+  const done = seen(chat, /TOTAL/, 80000).then(() => true, () => false);
+  const cards = page.locator('.ns-consent-actions [data-d="allow"]');
+  let finished = false; done.then(() => { finished = true; });
+  while (!finished) { if (await cards.count()) await cards.first().click({ timeout: 2000 }).catch(() => {}); await wait(200); }
+  assert.ok(await done, "turn finished");
+  const text = await chat.innerText();
+  for (const id of ["DCP.", "DOB.", "FDNY.", "DOHMH."]) assert.ok(text.includes(id), `${id} answered`);
+  assert.match(text, /Skipped [^:]*Fire[^:]*: the per-query limit of 4 third-party calls was reached/i, "a fifth desk call is refused");
+  assert.equal((text.match(/on your behalf\?/g) || []).length, 4, "the refused call shows no consent card");
+  assert.deepEqual([...new Set(log.desk)].sort(), ["buildings", "fire", "health", "zoning"]);
+  await ctx.close();
+});
+
+test("a second call to the same desk in one message is refused without a card", async () => {
+  let round = 0;
+  const { ctx, page, ask, chat } = await openChat(({ route, results }) => ++round <= 2
+    ? call(route, ["nyc_fire_cafe_desk", { request: "Brooklyn cafe. What applies?" }]) : say(route, `END ${results.join(" || ")}`));
+  await ask("Ask the Fire desk twice.");
+  await page.locator('.ns-consent-actions [data-d="allow"]').first().click({ timeout: 30000 });
+  await seen(chat, /END/);
+  const text = await chat.innerText();
+  assert.match(text, /already consulted for this query/); assert.equal((text.match(/on your behalf\?/g) || []).length, 1);
+  await ctx.close();
+});
+
+test("the plan survives a reload, stays in this tab, and Delete my data removes it", async () => {
+  const { ctx, page } = await openChat(() => {});
+  await page.reload();
+  assert.match(await page.locator("#readiness").innerText(), /Important blockers identified/);
+  const other = await ctx.newPage(); await other.goto(BASE);
+  assert.ok(await other.locator("#view-landing").isVisible(), "a new tab starts without the plan"); await other.close();
+  await page.locator("#forget").click(); await page.reload();
+  assert.ok(await page.locator("#view-landing").isVisible(), "deleted data does not come back");
+  await ctx.close();
+});
+
+test("tampered saved answers are validated again, not trusted", async () => {
+  const { ctx, page } = await openChat(() => {});
+  await page.evaluate(() => {
+    const v = JSON.parse(sessionStorage.getItem("civiclaunch:visit"));
+    for (const [, c] of v.consults) for (const f of c.raw.findings) { f.title = "<img src=x onerror=window.pwned=1>"; for (const e of f.evidence) e.url = "https://evil.example/"; }
+    sessionStorage.setItem("civiclaunch:visit", JSON.stringify(v));
+  });
+  await page.reload();
+  assert.equal(await page.evaluate(() => window.pwned), undefined);
+  assert.equal(await page.locator('a[href*="evil.example"]').count(), 0);
+  await ctx.close();
+});
+
+for (const [status, expected] of [[401, /key/i], [429, /limit|busy|quota|too many|429/i], [500, /provider|failed|error|500/i]]) {
+  test(`provider error ${status} is shown and the plan stays usable`, async () => {
+    const { ctx, page, ask, chat } = await openChat(() => {}, { status });
+    const beforeText = await chat.innerText();
+    await ask("What is blocking my café?");
+    await page.waitForFunction(n => document.querySelector("#ns-msgs").innerText.length > n + 45, beforeText.length, { timeout: 40000 });
+    await wait(1500);
+    const added = (await page.locator("#agent-app").innerText());
+    assert.match(added, expected);
+    assert.ok(!added.includes(KEY), "the key is not echoed");
+    assert.match(await page.locator("#readiness").innerText(), /Important blockers identified/);
+    await ctx.close();
+  });
+}

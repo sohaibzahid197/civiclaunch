@@ -34,6 +34,14 @@ const store = {
   clear() { try { Object.keys(localStorage).filter(k => k.startsWith("civiclaunch:")).forEach(k => localStorage.removeItem(k)); } catch {} },
 };
 
+// Desk answers survive a reload of this tab only (saving an AI key reloads the page). They are
+// untrusted on the way back in too: buildPlan() validates them again.
+const visit = {
+  save() { try { sessionStorage.setItem("civiclaunch:visit", JSON.stringify({ facts: state.facts, consults: [...state.consults] })); } catch {} },
+  load() { try { return JSON.parse(sessionStorage.getItem("civiclaunch:visit")); } catch { return null; } },
+  clear() { try { sessionStorage.removeItem("civiclaunch:visit"); } catch {} },
+};
+
 export const MARIA = { borough: "brooklyn", zoning_district: "C1-3", co_allows_eating_drinking: "no", renovation: "alteration", cooking: "grease_producing",
   indoor_occupancy: 80, outdoor_occupancy: 0, sign_area_sqft: 12, sign_illuminated: "yes", sign_projects_beyond_building_line: "no", has_entertainment: "no", frozen_desserts: "no" };
 
@@ -80,7 +88,7 @@ function onIntakeSubmit(e) {
   if (!v.ok) { err.textContent = `Please check: ${v.errors.join("; ")}`; err.hidden = false; err.focus?.(); return; }
   err.hidden = true;
   state.facts = v.facts; store.set("facts", v.facts);
-  state.consults.clear();
+  state.consults.clear(); state.plan = null; visit.clear();
   renderConsent(); show("consent");
 }
 
@@ -351,11 +359,11 @@ function wire() {
   $("#start").addEventListener("click", () => show("intake"));
   $("#sample").addEventListener("click", () => { fillForm(MARIA); show("intake"); toast("Example filled in: an 80-seat Brooklyn café with a hood and a lit sign."); });
   $("#intake").addEventListener("submit", onIntakeSubmit);
-  $("#to-plan").addEventListener("click", renderPlan);
+  $("#to-plan").addEventListener("click", () => { renderPlan(); visit.save(); });
   document.querySelectorAll("[data-go]").forEach(b => b.addEventListener("click", () => show(b.dataset.go)));
   document.querySelectorAll("a[data-view]").forEach(a => a.addEventListener("click", () => show(a.dataset.view, { focus: false })));
   $("#export").addEventListener("click", exportMarkdown);
-  $("#forget").addEventListener("click", () => { store.clear(); forgetConsents(); state.facts = null; state.plan = null; state.consults.clear(); state.receipts = []; $("#intake").reset(); toast("Your facts, plan and simulations were deleted from this browser. AI settings are separate: use Delete setup there."); show("landing"); });
+  $("#forget").addEventListener("click", () => { store.clear(); visit.clear(); forgetConsents(); state.facts = null; state.plan = null; state.consults.clear(); state.receipts = []; $("#intake").reset(); toast("Your facts, plan and simulations were deleted from this browser. AI settings are separate: use Delete setup there."); show("landing"); });
   $("#drawer-close").addEventListener("click", () => closeDrawer("#drawer"));
   $("#inspector-close").addEventListener("click", () => { closeDrawer("#inspector"); $("#open-inspector").setAttribute("aria-expanded", "false"); });
   $("#open-inspector").addEventListener("click", () => { lastFocus = document.activeElement; renderInspector(); $("#inspector").hidden = false; $("#open-inspector").setAttribute("aria-expanded", "true"); $("#inspector-close").focus(); });
@@ -363,6 +371,16 @@ function wire() {
   const tabs = [...document.querySelectorAll('[role="tab"]')];
   const select = t => { tabs.forEach(x => { const on = x === t; x.setAttribute("aria-selected", on); x.tabIndex = on ? 0 : -1; $(`#${x.getAttribute("aria-controls")}`).hidden = !on; }); t.focus(); };
   tabs.forEach((t, i) => { t.addEventListener("click", () => select(t)); t.addEventListener("keydown", e => { if (e.key === "ArrowRight") select(tabs[(i + 1) % tabs.length]); if (e.key === "ArrowLeft") select(tabs[(i - 1 + tabs.length) % tabs.length]); }); });
-  show("landing", { focus: false });
+  if (!restoreVisit()) show("landing", { focus: false });
+}
+function restoreVisit() {
+  const saved = visit.load();
+  if (!saved || !Array.isArray(saved.consults)) return false;
+  const v = validateFacts(saved.facts || {});
+  const consults = new Map(saved.consults.filter(e => Array.isArray(e) && AUTHORITIES.some(a => a.id === e[0]) && ["ok", "declined", "unreachable"].includes(e[1]?.state)));
+  if (!v.ok || consults.size !== AUTHORITIES.length) { visit.clear(); return false; }
+  state.facts = v.facts; state.consults = consults;
+  fillForm(v.facts); renderConsent(); renderPlan();
+  return true;
 }
 if (typeof document !== "undefined") wire();

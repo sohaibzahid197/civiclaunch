@@ -87,7 +87,7 @@ How to work:
 {partner_rules}
 {cruse_rules}
 """,
-            "tools": ${JSON.stringify(authorities.map(a => a.network_url))}
+            "tools": ${JSON.stringify(["website_get_current_plan", "website_list_authorities", "website_draft_clarification_request", ...authorities.map(a => a.network_url)])}
         }
     ]
 }

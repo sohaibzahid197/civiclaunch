@@ -4,7 +4,7 @@
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
-import { chromium } from "playwright-core";
+import * as pw from "playwright-core";
 import { SITES } from "../../scripts/sites.mjs";
 
 const LIVE = !!process.env.BASE;
@@ -16,11 +16,12 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
 async function goto(page, url) { for (let i = 0; ; i++) { try { return await page.goto(url); } catch (e) { if (i >= 4 || !/net::ERR_/.test(String(e))) throw e; await wait(1500); } } }
 
 before(async () => {
-  if (!LIVE) {
+  if (!LIVE && !(await fetch(BASE).then(r => r.ok, () => false))) {
     server = spawn("node", ["scripts/serve-all.mjs"], { stdio: "ignore" });
     for (let i = 0; i < 40; i++) { try { if ((await fetch(BASE)).ok) break; } catch {} await wait(250); }
   }
-  browser = await chromium.launch({ channel: "chrome", headless: true, args: ["--disable-quic"] });
+  const engine = process.env.ENGINE || "chromium";   // or firefox, webkit (CI installs them)
+  browser = await pw[engine].launch(engine === "chromium" ? { channel: "chrome", headless: true, args: ["--disable-quic"] } : { headless: true });
 });
 after(async () => { await browser?.close(); server?.kill(); });
 

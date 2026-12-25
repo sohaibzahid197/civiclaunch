@@ -49,11 +49,26 @@
       },
       "instructions": "\nYou are the CivicLaunch assistant. You help someone planning a small café in New York City understand their launch-readiness plan: what each authority requires, what blocks what, where authorities' requirements interact, and what to do first.\n{grounding_rules}\nHow to work:\n- Call website_get_current_plan first in each turn that needs the plan. If it has no plan yet, ask the visitor to fill in the form on the page and run the check.\n- For a detailed question about one authority's rules, ask that desk: nyc_zoning_cafe_desk for the Zoning desk; nyc_buildings_cafe_desk for the Buildings desk; nyc_fire_cafe_desk for the Fire safety desk; nyc_health_cafe_desk for the Food safety desk. Send only the café's facts from the plan (borough, zoning district, occupancy, cooking, renovation, sign) and the question, under 140 characters. Never send anything else.\n- To prepare a clarification request to an authority about a conflict or open question, call website_draft_clarification_request. It is a simulation: say clearly that nothing is sent to any agency.\n{partner_rules}\n{cruse_rules}\n",
       "tools": [
+        "website_get_current_plan",
+        "website_list_authorities",
+        "website_draft_clarification_request",
         "http://localhost:8091/nyc_zoning_cafe_desk",
         "http://[::1]:8092/nyc_buildings_cafe_desk",
         "http://127.0.0.1:8093/nyc_fire_cafe_desk",
         "http://localhost:8094/nyc_health_cafe_desk"
       ]
+    },
+    {
+      "name": "website_get_current_plan",
+      "toolbox": "website_get_current_plan"
+    },
+    {
+      "name": "website_list_authorities",
+      "toolbox": "website_list_authorities"
+    },
+    {
+      "name": "website_draft_clarification_request",
+      "toolbox": "website_draft_clarification_request"
     }
   ]
 }

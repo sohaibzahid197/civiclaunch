@@ -59,7 +59,7 @@ How to work:
 {partner_rules}
 {cruse_rules}
 """,
-            "tools": ["http://localhost:8091/nyc_zoning_cafe_desk","http://[::1]:8092/nyc_buildings_cafe_desk","http://127.0.0.1:8093/nyc_fire_cafe_desk","http://localhost:8094/nyc_health_cafe_desk"]
+            "tools": ["website_get_current_plan","website_list_authorities","website_draft_clarification_request","http://localhost:8091/nyc_zoning_cafe_desk","http://[::1]:8092/nyc_buildings_cafe_desk","http://127.0.0.1:8093/nyc_fire_cafe_desk","http://localhost:8094/nyc_health_cafe_desk"]
         }
     ]
 }
