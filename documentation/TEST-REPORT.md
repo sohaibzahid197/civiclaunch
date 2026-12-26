@@ -75,3 +75,16 @@ Bug found and fixed: saving an AI key reloads the page and lost the plan, so the
 Correction: the statement above that the workflow "re-runs on every push and daily" is wrong. Only one run exists, started by hand on 2026-12-05. The cause is not known yet.
 
 Still open: deploy the new version and repeat the live tests; Safari and Firefox; a real AI model; the time limit on a whole chat turn; a desk going offline during a chat.
+
+# Deployed and tested in three browser engines — 2026-12-27
+The new version is live on all 5 sites, so the lost-plan bug (above) is fixed there too.
+
+| # | Test | Result |
+|---|---|---|
+| D1 | Official validator on the 5 live sites, new version | PASS x5 (this Mac and GitHub). Real-model request skipped (no key set) |
+| D2 | `npm run smoke`, new version | PASS |
+| D3 | GitHub run https://github.com/sohaibzahid197/civiclaunch/actions/runs/52010112242: 22 browser tests in Chrome, Firefox and WebKit, on the local and the live sites | 22/22 in all 6 jobs |
+| D4 | Same 22 tests against the live sites from the developer's Mac | 10 passed, 12 failed: `ERR_CONNECTION_RESET` or pages and desks that did not load. The same version passed in D3, so this points to that Mac's network |
+| D5 | New: a desk goes offline during a chat; an AI provider that never answers is stopped at 90 s (browser clock moved forward) | 2/2 PASS (local, Chrome) |
+
+Still open: a real AI model; the Safari app itself; why GitHub does not start the workflow on pushes or daily.

@@ -1,5 +1,5 @@
 # Changelog
-## 0.2.0 — 2026-12-26 (tested locally; not yet deployed)
+## 0.2.0 — 2026-12-26 (deployed 2026-12-27)
 - Fixed: saving an AI key reloads the page, which lost the plan, so the chat said "no plan yet". The plan now survives a reload in the same tab, is validated again on load, and is removed by Delete my data.
 - Runtime updated to spec commit 2775370b (readable provider errors, time limits on model calls, unknown consent answers count as a decline). Each agent now lists the website actions it may call.
 - New browser tests for the chat with a scripted model: consent, desk calls, call limits, provider errors.

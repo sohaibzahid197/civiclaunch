@@ -188,3 +188,35 @@ for (const [status, expected] of [[401, /key/i], [429, /limit|busy|quota|too man
     await ctx.close();
   });
 }
+
+test("a desk that goes offline during the chat is reported, and the plan stays", async () => {
+  const { ctx, page, ask, chat } = await openChat(({ route, results }) => results.length
+    ? say(route, `OFFLINE-RESULT ${results[0]}`)
+    : call(route, ["nyc_fire_cafe_desk", { request: "Brooklyn cafe. What applies?" }]));
+  await ctx.route(`${desk("fire")}/**`, r => r.abort("connectionrefused"));
+  await ask("Ask the Fire desk.");
+  await page.locator('.ns-consent-actions [data-d="allow"]').click({ timeout: 30000 });
+  await seen(chat, /OFFLINE-RESULT/);
+  const text = await chat.innerText();
+  assert.match(text, /OFFLINE-RESULT .*(Error|could not|failed|unreachable)/i);
+  assert.doesNotMatch(text, /FDNY\./, "no rules are invented for a desk that did not answer");
+  assert.match(await page.locator("#readiness").innerText(), /Important blockers identified/);
+  await ctx.close();
+});
+
+test("an AI provider that never answers is stopped at the 90-second limit", async () => {
+  const { ctx, page, log, ask, chat } = await openChat(() => {});   // the request is left hanging
+  await page.clock.install();                                       // skip ahead instead of waiting 90 s
+  await ask("What is blocking my café?");
+  for (let i = 0; i < 100 && !log.model.length; i++) await wait(100);
+  assert.equal(log.model.length, 1, "the request reached the provider");
+  await page.clock.runFor(80_000);
+  assert.doesNotMatch(await chat.innerText(), /⚠️/, "still waiting before the limit");
+  await page.clock.runFor(12_000);
+  await seen(chat, /⚠️/, 10000);
+  assert.match(await chat.innerText(), /90|time|too long/i);
+  await page.locator("#ns-send").waitFor();
+  assert.ok(await page.locator("#ns-input").isEnabled(), "the visitor can ask again");
+  assert.match(await page.locator("#readiness").innerText(), /Important blockers identified/);
+  await ctx.close();
+});

@@ -1,6 +1,7 @@
 # Known Limitations
 - The chat has been tested only with a scripted model. No real AI model has been tried yet (needs the owner's own key).
-- Safari and Firefox are not tested yet. The CI workflow is set up to run both engines.
+- Safari is tested through Playwright's WebKit engine on Linux, not the Safari app on a Mac or iPhone.
+- GitHub does not start the test workflow on pushes or on its daily schedule (cause unknown); start it by hand from the Actions tab.
 - The plan is kept in sessionStorage: it survives a reload but not closing the tab. The form's facts are kept in localStorage.
 - One city (NYC), one business type (small café), 4 authorities; waste/sanitation deferred (weak evidence).
 - Many NYC rules come from official pages read via search results, not full fetches; marked in each rule's limitation and must be re-verified (scheduled Dec 15 and Jan 4).
