@@ -27,6 +27,57 @@ export class AssistantMount {
   static DIALOGS = {};
 
   /**
+   * Waits before each automatic retry, in milliseconds. A dropped connection while the
+   * assistant's files load would otherwise leave the visitor without it until a reload.
+   */
+  static RETRY_WAITS = [1000, 2000, 4000];
+
+  /**
+   * Load the runtime and boot it, and try again when loading fails. Loading only reads this
+   * site's own public files: no AI and no desk is contacted. Once the chat is on the page,
+   * a failure is final, so the chat can never be mounted twice.
+   *
+   * :param options: The runtime's boot options.
+   * :param status: The status line.
+   * :return: What the runtime's boot returns.
+   * :raises Error: The last failure, when every try failed.
+   */
+  static async bootWithRetry(options, status) {
+    for (let attempt = 0; ; attempt++) {
+      try {
+        // Load the runtime here, so a missing or broken runtime is reported too.
+        const { boot } = await import("./runtime/index.js");
+        return await boot("#agent-app", options);
+      } catch (error) {
+        const wait = AssistantMount.RETRY_WAITS[attempt];
+        if (wait === undefined || document.querySelector("#ns-msgs")) throw error;
+        console.warn("Assistant did not load, trying again", error);
+        status.textContent = "The connection dropped while the assistant was loading. Trying again…";
+        await new Promise(resolve => setTimeout(resolve, wait));
+      }
+    }
+  }
+
+  /**
+   * Offer a button that starts the assistant again. The plan on the page is not touched.
+   *
+   * :param status: The status line; the button goes right after it.
+   */
+  static offerRetry(status) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.id = "assistant-retry";
+    button.className = "btn btn-primary sm";
+    button.textContent = "Try again";
+    button.addEventListener("click", () => {
+      button.remove();
+      status.textContent = "Connecting the assistant…";
+      AssistantMount.start();
+    }, { once: true });
+    status.after(button);
+  }
+
+  /**
    * Boot the runtime and report the result in the status line.
    *
    * :return: The runtime engine, or null when boot failed.
@@ -35,12 +86,10 @@ export class AssistantMount {
     const status = document.querySelector("#assistant-status");
     const siteBase = new URL("./", import.meta.url).href;
     try {
-      // Load the runtime here, so a missing or broken runtime is reported too.
-      const { boot } = await import("./runtime/index.js");
-      const booted = await boot("#agent-app", {
+      const booted = await AssistantMount.bootWithRetry({
         originUrl: siteBase,
         sandboxWorkerUrl: new URL("runtime/sandbox-worker.js", siteBase).href,
-      });
+      }, status);
       AssistantMount.engine = booted.engine;
       AssistantMount.defaultReview = booted.engine.onActionConfirm;
       booted.engine.onActionConfirm = AssistantMount.review;
@@ -58,6 +107,7 @@ export class AssistantMount {
       // The page must keep working without the assistant.
       status.textContent = "The assistant could not load. You can still use the page directly.";
       console.error("Assistant startup failed", error);
+      if (!document.querySelector("#ns-msgs")) AssistantMount.offerRetry(status);
       return null;
     }
   }

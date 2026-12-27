@@ -152,7 +152,7 @@ Keep answers short and structured.
   writeFileSync(join(out, "agent-manifest.json"), JSON.stringify(manifest, null, 2) + "\n");
   writeFileSync(join(out, "links.json"), JSON.stringify({ version: 1, networks: { [site.network]: {} } }, null, 2) + "\n");
 
-  writeFileSync(join(out, "site.js"), readFileSync(join(SKILL_DIR, "templates/site.js"), "utf8")
+  writeFileSync(join(out, "site.js"), withRetry(readFileSync(join(SKILL_DIR, "templates/site.js"), "utf8"))
     .replace(`import { App } from "./script.js";\n`, "")
     .replace(/static GREETING = ".*?";/, `static GREETING = "I can check which ${site.label} rules apply to your café plan, with official links. I can't approve or submit anything.";`)
     .replace(/static DIALOGS = \{[\s\S]*?\n  \};/, "static DIALOGS = {};"));
@@ -192,3 +192,26 @@ writeFileSync(join(out, "_headers"), headers(site.network));
   console.log(`generated ${site.dir} (${TARGET})`);
 }
 
+/**
+ * Give a desk's assistant the planner's retry after a dropped connection. The code is taken
+ * from apps/planner/site.js, so there is one version of it. Stops the build if either file
+ * no longer has the expected text, rather than publishing a desk without the retry.
+ */
+function withRetry(template) {
+  const planner = readFileSync(new URL("../apps/planner/site.js", import.meta.url), "utf8");
+  const from = planner.indexOf("  /**\n   * Waits before each automatic retry");
+  const to = planner.indexOf("  /**\n   * Boot the runtime and report the result");
+  if (from < 0 || to < from) throw new Error("retry code not found in apps/planner/site.js");
+  const swap = (text, find, put) => { if (text.split(find).length !== 2) throw new Error(`site.js template changed: ${String(find).slice(0, 60)}`); return text.replace(find, () => put); };
+  let out = swap(template, "  /**\n   * Boot the runtime and report the result", planner.slice(from, to) + "  /**\n   * Boot the runtime and report the result");
+  out = swap(out, `      // Load the runtime here, so a missing or broken runtime is reported too.
+      const { boot } = await import("./runtime/index.js");
+      const booted = await boot("#agent-app", {`, "      const booted = await AssistantMount.bootWithRetry({");
+  out = swap(out, `new URL("runtime/sandbox-worker.js", siteBase).href,
+      });`, `new URL("runtime/sandbox-worker.js", siteBase).href,
+      }, status);`);
+  return swap(out, `      console.error("Assistant startup failed", error);
+`, `      console.error("Assistant startup failed", error);
+      if (!document.querySelector("#ns-msgs")) AssistantMount.offerRetry(status);
+`);
+}

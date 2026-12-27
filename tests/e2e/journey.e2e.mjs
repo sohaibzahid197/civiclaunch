@@ -205,3 +205,15 @@ test("each authority site loads its rules and chat with no errors", async () => 
     await ctx.close();
   }
 });
+
+test("each authority site's assistant recovers from dropped connections", async () => {
+  await Promise.all(DESKS.map(async d => {
+    const ctx = await browser.newContext(); const page = await ctx.newPage(); let n = 0;
+    await ctx.route(`${d.origin}/agent-manifest.json`, r => ++n <= 2 ? r.abort("connectionreset") : r.continue());
+    await goto(page, d.origin + "/");
+    await page.locator("#ns-input").waitFor({ state: "attached", timeout: 30000 });
+    assert.ok(n >= 3, `${d.key}: it retried`);
+    assert.equal(await page.locator("#ns-input").count(), 1, `${d.key}: mounted once`);
+    await ctx.close();
+  }));
+});
