@@ -118,6 +118,17 @@ test("evidence drawer shows an official source", async () => {
   await ctx.close();
 });
 
+test("no stray null, undefined or [object Object] anywhere on the plan", async () => {
+  const { ctx, page } = await open();
+  await toConsent(page); await allowAll(page); await toPlan(page);
+  const clean = async where => { const t = await page.locator("body").evaluate(b => b.textContent.replace(document.querySelector("#inspector-body")?.textContent || "", "")); assert.doesNotMatch(t.replace(/<!--|<script[^]*?script>/g, ""), /\bnull\b|\bundefined\b|\[object Object\]/, where); };
+  await clean("plan");
+  const n = await page.locator("#panel-steps").getByRole("button", { name: "Evidence" }).count(); assert.ok(n >= 13);
+  for (let i = 0; i < n; i++) { await page.locator("#panel-steps").getByRole("button", { name: "Evidence" }).nth(i).click(); await clean(`evidence ${i + 1}`); await page.locator("#drawer-close").click(); }
+  for (const q of await page.locator(".unknowns").getByRole("button", { name: "Why?" }).all()) { await q.click(); await clean("open question"); await page.locator("#drawer-close").click(); }
+  await ctx.close();
+});
+
 test("Markdown export carries the plan and the disclaimer", async () => {
   const { ctx, page } = await open({ acceptDownloads: true });
   await toConsent(page); await allowAll(page); await toPlan(page);

@@ -19,6 +19,8 @@ function h(tag, props = {}, ...kids) {
   return n;
 }
 const $ = s => document.querySelector(s);
+/** replaceChildren() prints null as the word "null", so drop empty items first. */
+const fill = (el, ...kids) => el.replaceChildren(...kids.filter(k => k !== null && k !== undefined && k !== false));
 const COLORS = Object.fromEntries(AUTHORITIES.map(a => [a.id, a.color]));
 COLORS.NYS = "#6b6b6b";
 const LABEL = Object.fromEntries(AUTHORITIES.map(a => [a.id, a.label]));
@@ -57,7 +59,7 @@ function show(view, { focus = true } = {}) {
 
 // ---------- landing ----------
 function renderAuthorityList() {
-  $("#authority-list").replaceChildren(...AUTHORITIES.map(a => h("article", { class: "card auth-card", style: `--c:${a.color}` },
+  fill($("#authority-list"), ...AUTHORITIES.map(a => h("article", { class: "card auth-card", style: `--c:${a.color}` },
     h("span", { class: "auth-dot" }), h("h3", {}, a.label), h("p", { class: "mono" }, new URL(a.origin).host),
     h("a", { href: a.page, target: "_blank", rel: "noopener" }, "Visit desk ↗"))));
 }
@@ -98,7 +100,7 @@ function factList(facts) {
 }
 function renderConsent() {
   const grid = $("#consent-grid");
-  grid.replaceChildren(...AUTHORITIES.map(a => {
+  fill(grid, ...AUTHORITIES.map(a => {
     const card = h("article", { class: "card consent-card", style: `--c:${a.color}`, id: `consent-${a.id}`, role: "group", "aria-labelledby": `consent-h-${a.id}` });
     drawConsentCard(card, a);
     return card;
@@ -111,7 +113,7 @@ function drawConsentCard(card, a) {
   const c = state.consults.get(a.id);
   const head = h("header", {}, h("span", { class: "auth-dot" }), h("div", {}, h("h3", { id: `consent-h-${a.id}` }, a.label), h("p", { class: "mono host" }, new URL(a.origin).host)));
   if (!c) {
-    card.replaceChildren(head,
+    fill(card, head,
       h("p", { class: "purpose" }, h("strong", {}, "Purpose: "), `Ask this desk's own code to check your café facts against its published rules (read-only).`),
       h("details", { class: "sent" }, h("summary", {}, "Exactly what will be sent"), factList(state.facts)),
       h("div", { class: "consent-actions" },
@@ -128,7 +130,7 @@ function drawConsentCard(card, a) {
   }
   if (c.state === "unreachable") body.push(h("p", { class: "mini" }, c.reason), h("button", { type: "button", class: "btn btn-ghost sm", onclick: () => { state.consults.delete(a.id); drawConsentCard(card, a); updateProceed(); } }, "Try again"));
   if (c.state === "declined") body.push(h("button", { type: "button", class: "btn btn-ghost sm", onclick: () => { state.consults.delete(a.id); drawConsentCard(card, a); updateProceed(); } }, "Change my mind"));
-  card.replaceChildren(...body);
+  fill(card, ...body);
 }
 function countStatuses(findings) {
   const c = { APPLIES: 0, NOT_APPLICABLE: 0, NEEDS_INFO: 0, UNKNOWN: 0 };
@@ -162,14 +164,14 @@ function renderPlan() {
   const p = computePlan();
   const done = new Set(store.get("done") || []);
   $("#readiness").className = `readiness card ${READY_CLASS[p.readiness]}`;
-  $("#readiness").replaceChildren(
+  fill($("#readiness"),
     h("p", { class: "eyebrow" }, "Launch readiness (illustrative, not an approval)"),
     h("h1", {}, p.readiness),
     h("ul", { class: "reasons" }, p.reasons.map(r => h("li", {}, r))),
     ...(p.missing_facts.length ? [h("p", {}, h("button", { type: "button", class: "btn btn-ghost sm", onclick: () => { show("intake"); } }, `Add missing facts (${p.missing_facts.map(f => FACT_LABEL[f] || f).join(", ")})`))] : []));
   const active = p.findings.filter(f => f.status === "APPLIES" || f.status === "NEEDS_INFO");
   const kpi = (n, label, cls = "") => h("div", { class: `kpi ${cls}` }, h("strong", {}, String(n)), h("span", {}, label));
-  $("#kpis").replaceChildren(
+  fill($("#kpis"),
     kpi(p.authorities.filter(a => a.state === "ok").length + "/" + p.authorities.length, "desks answered"),
     kpi(active.length, "requirements to act on"),
     kpi(p.blockers.length, "blockers", p.blockers.length ? "k-bad" : ""),
@@ -180,7 +182,7 @@ function renderPlan() {
   // Action plan
   const hot = new Set(p.blockers.map(b => b.rule_id));
   const gate = new Map(p.gates.map(g => [g.rule_id, g]));
-  $("#panel-steps").replaceChildren(
+  fill($("#panel-steps"),
     p.steps.length ? h("ol", { class: "steps" }, p.steps.map(s => {
       const f = p.findings.find(x => x.rule_id === s.rule_id);
       const id = `done-${s.rule_id}`;
@@ -207,7 +209,7 @@ function renderPlan() {
 
   // Conflicts
   const xs = p.conflicts;
-  $("#panel-conflicts").replaceChildren(xs.length ? h("div", { class: "conflicts" }, xs.map(c => c.kind === "cross_authority_dependency"
+  fill($("#panel-conflicts"), xs.length ? h("div", { class: "conflicts" }, xs.map(c => c.kind === "cross_authority_dependency"
     ? h("article", { class: "card conflict x-dep" },
         h("p", { class: "eyebrow" }, "Cross-authority dependency"),
         h("h3", {}, chip(c.from.authority), " → ", [...new Set(c.affected.map(a => a.authority))].flatMap((id, i) => i ? [" ", chip(id)] : [chip(id)]), " ", c.title),
@@ -225,7 +227,7 @@ function renderPlan() {
   )) : h("p", { class: "empty" }, "No interactions or source conflicts found in the covered rules. That is not a guarantee there are none."));
 
   // By authority
-  $("#panel-authorities").replaceChildren(h("div", { class: "auth-results" }, p.authorities.map(a => {
+  fill($("#panel-authorities"), h("div", { class: "auth-results" }, p.authorities.map(a => {
     const meta = AUTHORITIES.find(x => x.id === a.id);
     const body = a.state !== "ok" ? [h("p", { class: "muted" }, a.state === "declined" ? "Not contacted — you declined. Its requirements are missing from this plan." : `No usable answer: ${a.reason}`)]
       : ["APPLIES", "NEEDS_INFO", "UNKNOWN", "NOT_APPLICABLE"].map(st => {
@@ -247,7 +249,7 @@ let lastFocus = null;
 function openEvidence(ruleId) {
   const f = state.plan?.findings.find(x => x.rule_id === ruleId); if (!f) return;
   lastFocus = document.activeElement;
-  $("#drawer-body").replaceChildren(
+  fill($("#drawer-body"),
     h("p", { class: "eyebrow" }, `${LABEL[f.authority] || f.authority} · ${f.rule_id}`),
     h("h2", { id: "drawer-h" }, f.title), h("p", {}, statusTag(f.status), " ", h("span", { class: "muted" }, `Confidence: ${f.confidence}`)),
     h("p", {}, f.summary), h("p", { class: "why-box" }, h("strong", {}, "For your café: "), f.why),
@@ -307,7 +309,7 @@ function exportMarkdown() {
 // ---------- inspector ----------
 function renderInspector() {
   const pre = obj => h("pre", { class: "code" }, JSON.stringify(obj, null, 2));
-  $("#inspector-body").replaceChildren(
+  fill($("#inspector-body"),
     h("h3", {}, "This site"), h("p", {}, h("a", { href: "agent-manifest.json", target: "_blank" }, "agent-manifest.json"), " · ", h("a", { href: "civiclaunch_planner.network.json", target: "_blank" }, "civiclaunch_planner.network.json"), ` · target: ${TARGET}`),
     h("h3", {}, "Authority networks (separate origins)"),
     h("ul", {}, AUTHORITIES.map(a => h("li", {}, chip(a.id), " ", h("code", {}, a.network_url), " — bridge ", h("code", {}, new URL(a.bridge).pathname)))),

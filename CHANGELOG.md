@@ -1,4 +1,6 @@
 # Changelog
+## 0.2.1 — 2026-12-27
+- Fixed: the word "null" appeared in the Evidence panel and under the open questions. A browser test now checks the whole plan for it.
 ## 0.2.0 — 2026-12-26 (deployed 2026-12-27)
 - Fixed: saving an AI key reloads the page, which lost the plan, so the chat said "no plan yet". The plan now survives a reload in the same tab, is validated again on load, and is removed by Delete my data.
 - Runtime updated to spec commit 2775370b (readable provider errors, time limits on model calls, unknown consent answers count as a decline). Each agent now lists the website actions it may call.
