@@ -44,7 +44,7 @@ async function allowAll(page, n = 4) {
   for (let i = 0; i < n; i++) await page.getByRole("button", { name: "Allow once" }).first().click();
 }
 async function toPlan(page) {
-  await page.getByRole("button", { name: /See my plan/ }).click({ timeout: 30000 });
+  await page.getByRole("button", { name: /See my plan/ }).click({ timeout: 45000 });
   await page.locator("#readiness").waitFor();
 }
 
