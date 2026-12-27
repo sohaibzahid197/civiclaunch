@@ -1,4 +1,8 @@
 # Changelog
+## 0.2.3 — 2026-12-27
+- Fixed: Groq and Anthropic were offered in the AI settings, but the site's own security policy blocked them. A test now checks that every offered provider is allowed.
+- Frozen dessert rule reread on the city's pages: it is a second permit, the fee is $25 ($12.50 late in the permit year), and the city proposed ending it in July 2026. Three sources now cited.
+- Added the Apache 2.0 LICENSE file and `research/problem-evidence.md`.
 ## 0.2.2 — 2026-12-27
 - The assistant now tries again by itself (up to three times) when a connection drops while it loads, then offers a Try again button. Found in a real browser where the connection dropped and the chat stayed missing until a reload.
 ## 0.2.1 — 2026-12-27

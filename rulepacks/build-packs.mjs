@@ -6,6 +6,8 @@ const V = "2026-12-05";
 const ev = (org, title, url, section, confidence, limitation, extra = {}) => ({ org, title, url, section, verified: V, confidence, limitation, ...extra });
 
 const NYCB_FSE = "https://nyc-business.nyc.gov/nycbusiness/description/food-service-establishment-permit";
+const NYCB_FROZEN = "https://nyc-business.nyc.gov/nycbusiness/description/manufacturing-of-frozen-desserts--retail";
+const NYC_OPEN = "https://www.nyc.gov/mayors-office/news/2026/07/mayor-mamdani-announces--open-for-small-business---over-50-refor.html";
 const FDNY_CCS = "https://www.nyc.gov/site/fdny/business/all-certifications/per-commercialcookingsystem.page";
 const FDNY_HOOD = "https://nyc-business.nyc.gov/nycbusiness/description/rangehood-fire-suppression-systems";
 const FDNY_FORM = "https://www.nyc.gov/assets/fdny/downloads/pdf/business/tm-r2-application-for-rangehood-plan-review.pdf";
@@ -175,14 +177,16 @@ health: {
       applies_because: "The Health Department requires it with the permit application.",
       next_action: "Register with NYS for sales tax before applying for the health permit.",
       evidence: [ev("NYC Department of Health and Mental Hygiene (via NYC Business)", "Food Service Establishment Permit", NYCB_FSE, "Requirements", "High", "A New York State requirement listed by the city.")] },
-    { id: "DOHMH.FROZEN_DESSERT", ref: "H1", title: "Frozen dessert add-on and separate permit",
+    { id: "DOHMH.FROZEN_DESSERT", ref: "H1", title: "Second permit to make frozen desserts",
       condition: { fact: "frozen_desserts", op: "eq", value: "yes" }, confidence: "High",
-      summary: "Making frozen desserts adds $25 and needs a separate frozen dessert permit.",
+      summary: "Making frozen desserts needs a second permit, on top of the food permit, and adds $25. The city counts shakes, slushies and frozen yogurt. In July 2026 the city proposed ending this second permit, but its permit pages still require it.",
       applies_because: "You plan to make frozen desserts.",
       not_applicable_because: "You do not plan to make frozen desserts.",
-      fees: ["+$25"],
-      next_action: "Include the frozen dessert permit in your application.",
-      evidence: [ev("NYC Department of Health and Mental Hygiene (via NYC Business)", "Food Service Establishment Permit", NYCB_FSE, "Fees", "High", "")] },
+      fees: ["+$25 ($12.50 if the food permit has less than six months left)"],
+      next_action: "For a new café, look for \"Food Service Establishment (general): Also Manufactures Frozen Desserts\" in the online application, and ask whether a separate form is also needed: the city pages differ on that.",
+      evidence: [ev("NYC Department of Health and Mental Hygiene (via NYC Business)", "Food Service Establishment Permit", NYCB_FSE, "How to Apply, Permit fees", "High", "Asks for a separate application form and payment.", { verified: "2026-12-27" }),
+        ev("NYC Department of Health and Mental Hygiene (via NYC Business)", "Manufacturing of Frozen Desserts (Retail)", NYCB_FROZEN, "Who can apply online, Fees", "High", "Lets a new for-profit café apply with one combined option. Does not mention soft-serve machines.", { verified: "2026-12-27" }),
+        ev("City of New York, Office of the Mayor", "OPEN for Small Business: over 50 reforms", NYC_OPEN, "Reforms for food businesses", "High", "Announced July 20, 2026 as work with the State. No page found says the permit has ended.", { verified: "2026-12-27" })] },
     { id: "DOHMH.PLAN_REVIEW", ref: "H6", title: "Health plan review before construction",
       condition: { always: true }, confidence: "UNKNOWN",
       summary: "No official NYC Health Department plan-review trigger before construction was verified. The NYC permit appears inspection-based.",

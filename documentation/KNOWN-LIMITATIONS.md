@@ -1,5 +1,5 @@
 # Known Limitations
-- The chat has been tested only with a scripted model. No real AI model has been tried yet (needs the owner's own key).
+- The chat was tried with one real AI model (Google gemini-3.5-flash-lite, 2026-12-27, three questions, all correct). gemini-3.8-flash, the default for Google keys, was overloaded that day. Groq, Anthropic and OpenAI have not been tried with a real key.
 - Safari is tested through Playwright's WebKit engine on Linux, not the Safari app on a Mac or iPhone.
 - GitHub does not start the test workflow on pushes or on its daily schedule (cause unknown); start it by hand from the Actions tab.
 - The plan is kept in sessionStorage: it survives a reload but not closing the tab. The form's facts are kept in localStorage.

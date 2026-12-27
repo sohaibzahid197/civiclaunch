@@ -93,29 +93,47 @@
     {
       "id": "DOHMH.FROZEN_DESSERT",
       "ref": "H1",
-      "title": "Frozen dessert add-on and separate permit",
+      "title": "Second permit to make frozen desserts",
       "condition": {
         "fact": "frozen_desserts",
         "op": "eq",
         "value": "yes"
       },
       "confidence": "High",
-      "summary": "Making frozen desserts adds $25 and needs a separate frozen dessert permit.",
+      "summary": "Making frozen desserts needs a second permit, on top of the food permit, and adds $25. The city counts shakes, slushies and frozen yogurt. In July 2026 the city proposed ending this second permit, but its permit pages still require it.",
       "applies_because": "You plan to make frozen desserts.",
       "not_applicable_because": "You do not plan to make frozen desserts.",
       "fees": [
-        "+$25"
+        "+$25 ($12.50 if the food permit has less than six months left)"
       ],
-      "next_action": "Include the frozen dessert permit in your application.",
+      "next_action": "For a new café, look for \"Food Service Establishment (general): Also Manufactures Frozen Desserts\" in the online application, and ask whether a separate form is also needed: the city pages differ on that.",
       "evidence": [
         {
           "org": "NYC Department of Health and Mental Hygiene (via NYC Business)",
           "title": "Food Service Establishment Permit",
           "url": "https://nyc-business.nyc.gov/nycbusiness/description/food-service-establishment-permit",
-          "section": "Fees",
-          "verified": "2026-12-05",
+          "section": "How to Apply, Permit fees",
+          "verified": "2026-12-27",
           "confidence": "High",
-          "limitation": ""
+          "limitation": "Asks for a separate application form and payment."
+        },
+        {
+          "org": "NYC Department of Health and Mental Hygiene (via NYC Business)",
+          "title": "Manufacturing of Frozen Desserts (Retail)",
+          "url": "https://nyc-business.nyc.gov/nycbusiness/description/manufacturing-of-frozen-desserts--retail",
+          "section": "Who can apply online, Fees",
+          "verified": "2026-12-27",
+          "confidence": "High",
+          "limitation": "Lets a new for-profit café apply with one combined option. Does not mention soft-serve machines."
+        },
+        {
+          "org": "City of New York, Office of the Mayor",
+          "title": "OPEN for Small Business: over 50 reforms",
+          "url": "https://www.nyc.gov/mayors-office/news/2026/07/mayor-mamdani-announces--open-for-small-business---over-50-refor.html",
+          "section": "Reforms for food businesses",
+          "verified": "2026-12-27",
+          "confidence": "High",
+          "limitation": "Announced July 20, 2026 as work with the State. No page found says the permit has ended."
         }
       ]
     },

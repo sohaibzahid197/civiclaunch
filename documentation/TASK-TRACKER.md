@@ -8,7 +8,7 @@
 | Plan engine (order, blockers, gates, conflicts) | Verified |
 | Planner UI (all views) | Completed — polish pending |
 | Chat path with a scripted model (12 tests) | Verified |
-| Chat path with a real key | Blocked: needs user's own key |
+| Chat path with a real key | Verified live 2026-12-27 (gemini-3.5-flash-lite, 3 questions) |
 | Official Stage 1 validator | PASS: 5 live sites |
 | Runtime update to 2775370b | Verified, deployed 2026-12-27 |
 | Safari / Firefox | PASS on CI (Firefox and WebKit engines) |

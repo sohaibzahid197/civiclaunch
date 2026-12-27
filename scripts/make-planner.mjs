@@ -123,7 +123,7 @@ export function registerActions(actions) {
   });
 }
 `);
-const routers = ["https://api.otari.ai", "https://eu.api.otari.ai", "https://openrouter.ai", "https://api.openai.com", "https://generativelanguage.googleapis.com"];
+const routers = ["https://api.otari.ai", "https://eu.api.otari.ai", "https://openrouter.ai", "https://api.openai.com", "https://generativelanguage.googleapis.com", "https://api.groq.com", "https://api.anthropic.com"]; // every provider the settings panel offers (checked by tests/unit/providers.test.mjs)
 const peers = authorities.map(a => a.origin).join(" ");
 writeFileSync(join(out, "_redirects"), "/bridge/action-bridge.html /bridge/action-bridge 200\n");
 writeFileSync(join(out, "_headers"), headers(site.network) +
