@@ -220,3 +220,42 @@ test("an AI provider that never answers is stopped at the 90-second limit", asyn
   assert.match(await page.locator("#readiness").innerText(), /Important blockers identified/);
   await ctx.close();
 });
+
+/** Open the site with the first `drops` requests for the assistant's manifest cut off. */
+async function openWithDrops(drops) {
+  const ctx = await browser.newContext(); const page = await ctx.newPage();
+  const seenRequests = { manifest: 0, outside: [] };
+  ctx.on("request", r => { const u = new URL(r.url()); if (/^http/.test(u.protocol) && u.origin !== new URL(BASE).origin) seenRequests.outside.push(u.origin); });
+  await ctx.route(`${new URL(BASE).origin}/agent-manifest.json`, r => ++seenRequests.manifest <= drops ? r.abort("connectionreset") : r.continue());
+  for (let i = 0; ; i++) { try { await page.goto(BASE); break; } catch (e) { if (i >= 4 || !/net::ERR_/.test(String(e))) throw e; await wait(1500); } }
+  return { ctx, page, seenRequests };
+}
+
+test("the assistant loads by itself after dropped connections", async () => {
+  const { ctx, page, seenRequests } = await openWithDrops(2);
+  await page.locator("#ns-input").waitFor({ state: "attached", timeout: 30000 });
+  assert.ok(seenRequests.manifest >= 3, "it retried");
+  assert.equal(await page.locator("#ns-input").count(), 1, "the chat is mounted once");
+  assert.equal(await page.locator("#assistant-retry").count(), 0);
+  assert.match(await page.locator("#assistant-status").textContent(), /needs your AI provider key/);
+  assert.deepEqual(seenRequests.outside, [], "retrying contacts no desk and no AI provider");
+  await ctx.close();
+});
+
+test("when every retry fails, Try again starts the assistant without a reload", async () => {
+  const { ctx, page, seenRequests } = await openWithDrops(4);
+  await page.locator("#assistant-retry").waitFor({ state: "attached", timeout: 30000 });
+  assert.equal(seenRequests.manifest, 4, "one try and three retries, then it stops");
+  assert.match(await page.locator("#assistant-status").textContent(), /could not load/);
+  // The assistant is below the plan, so build the plan first, as a visitor would.
+  await page.getByRole("button", { name: /Maria/ }).click();
+  await page.getByRole("button", { name: /Review what will be shared/ }).click();
+  for (let i = 0; i < 4; i++) await page.getByRole("button", { name: "Allow once" }).first().click();
+  await page.getByRole("button", { name: /See my plan/ }).click({ timeout: 45000 });
+  await page.locator("#assistant-retry").click();
+  await page.locator("#ns-input").waitFor({ timeout: 30000 });
+  assert.equal(await page.locator("#ns-input").count(), 1);
+  assert.equal(await page.locator("#assistant-retry").count(), 0, "the button goes away");
+  assert.match(await page.locator("#readiness").innerText(), /Important blockers identified/, "the plan is untouched");
+  await ctx.close();
+});

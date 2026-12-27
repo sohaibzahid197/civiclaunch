@@ -1,4 +1,6 @@
 # Changelog
+## 0.2.2 — 2026-12-27
+- The assistant now tries again by itself (up to three times) when a connection drops while it loads, then offers a Try again button. Found in a real browser where the connection dropped and the chat stayed missing until a reload.
 ## 0.2.1 — 2026-12-27
 - Fixed: the word "null" appeared in the Evidence panel and under the open questions. A browser test now checks the whole plan for it.
 ## 0.2.0 — 2026-12-26 (deployed 2026-12-27)
