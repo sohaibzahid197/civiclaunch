@@ -1,6 +1,7 @@
 // Presentation renderers use DOM nodes and a small allowlist. Model output never
 // supplies executable code, SVG markup, network resources, or global CSS.
 // Changed by agentic-web. See README.md in this folder for what changed.
+// Changed by CivicLaunch: links inside bold and italic text (scripts/patch-runtime.mjs).
 import { trustedHtml } from "./trusted-types.js";
 
 export const PRESENTATION_CSS = `
@@ -46,8 +47,11 @@ function inline(el, text) {
       if (href) { a.href = href; a.target = "_blank"; a.rel = "noopener noreferrer"; }
       el.append(a);
     } else if (token.startsWith("`")) el.append(node("code", token.slice(1, -1)));
-    else if (token.startsWith("**")) el.append(node("strong", token.slice(2, -2)));
-    else el.append(node("em", token.slice(1, -1)));
+    else {
+      const bold = token.startsWith("**"), styled = node(bold ? "strong" : "em");
+      inline(styled, bold ? token.slice(2, -2) : token.slice(1, -1));
+      el.append(styled);
+    }
     end = match.index + token.length;
   }
   el.append(document.createTextNode(text.slice(end)));

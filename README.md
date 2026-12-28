@@ -31,4 +31,4 @@ npm run check     # official build_network.mjs --check on all five sites
 | `research/ requirements/ architecture/ documentation/` | Research, requirements, design, docs |
 
 ## License
-[Apache License 2.0](LICENSE). The files in `apps/*/runtime/` come from [cognizant-ai-labs/agentic-web](https://github.com/cognizant-ai-labs/agentic-web), also Apache 2.0; each copy keeps its own `LICENSE.txt`. The rules quote public New York City pages, which belong to their publishers.
+[Apache License 2.0](LICENSE). The files in `apps/*/runtime/` come from [cognizant-ai-labs/agentic-web](https://github.com/cognizant-ai-labs/agentic-web), also Apache 2.0; each copy keeps its own `LICENSE.txt`. The build makes one small change to them, so chat links also work inside bold and italic text (`scripts/patch-runtime.mjs`). The rules quote public New York City pages, which belong to their publishers.

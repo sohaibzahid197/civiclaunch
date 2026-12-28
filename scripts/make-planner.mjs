@@ -3,6 +3,7 @@
 import { mkdirSync, writeFileSync, cpSync, rmSync } from "node:fs";
 import { join } from "node:path";
 import { SITES, AUTHORITIES, origin, networkUrl, SKILL_DIR, TARGET, headers } from "./sites.mjs";
+import { patchRuntime } from "./patch-runtime.mjs";
 
 const ROOT = new URL("../", import.meta.url).pathname;
 const site = SITES.planner;
@@ -11,6 +12,7 @@ rmSync(join(out, "runtime"), { recursive: true, force: true });
 mkdirSync(join(out, "lib"), { recursive: true });
 mkdirSync(join(out, "bridge"), { recursive: true });
 cpSync(join(SKILL_DIR, "runtime"), join(out, "runtime"), { recursive: true });
+patchRuntime(join(out, "runtime"));
 cpSync(join(ROOT, "packages/plan-engine/plan.mjs"), join(out, "lib/plan.mjs"));
 cpSync(join(ROOT, "packages/rule-engine/engine.mjs"), join(out, "lib/engine.mjs"));
 cpSync(join(ROOT, "shared"), join(out, "shared"), { recursive: true });

@@ -87,6 +87,23 @@ test("chat answers from the plan the code computed", async () => {
   await ctx.close();
 });
 
+test("source links in an answer are clickable, also inside italic and bold text", async () => {
+  const url = "https://nyc-business.nyc.gov/nycbusiness/description/rangehood-fire-suppression-systems";
+  const { ctx, ask, chat } = await openChat(({ route }) => say(route,
+    `LINKS\n\n*Source: [FDNY rangehood page](${url})*\n\n**See [Fire desk](https://civiclaunch-fire.pages.dev/)**\n\n*Bad [trick](javascript:alert(1)) <img src=x onerror=alert(1)>*`));
+  await ask("Where is that from?");
+  await seen(chat, /LINKS/);
+  const answer = chat.locator(".ns-msg.bot").last();
+  const links = await answer.locator("a").evaluateAll(as => as.map(a => [a.textContent, a.href, a.target, a.rel, a.parentElement.tagName]));
+  assert.deepEqual(links, [
+    ["FDNY rangehood page", url, "_blank", "noopener noreferrer", "EM"],
+    ["Fire desk", "https://civiclaunch-fire.pages.dev/", "_blank", "noopener noreferrer", "STRONG"],
+  ], "only the two safe links are links");
+  assert.doesNotMatch(await answer.innerText(), /\]\(https?:/, "no raw link code");
+  assert.equal(await answer.locator("img").count(), 0, "HTML in an answer stays text");
+  await ctx.close();
+});
+
 test("approving a desk in chat runs that desk's own agent and rules", async () => {
   const { ctx, page, log, ask, chat } = await openChat(({ route, results }) => results.length
     ? say(route, `RELAYED ${results[0]}`)

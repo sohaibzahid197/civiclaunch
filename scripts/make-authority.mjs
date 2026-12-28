@@ -4,6 +4,7 @@
 import { mkdirSync, writeFileSync, readFileSync, cpSync, rmSync, existsSync } from "node:fs";
 import { join } from "node:path";
 import { SITES, AUTHORITIES, origin, SKILL_DIR, TARGET, headers } from "./sites.mjs";
+import { patchRuntime } from "./patch-runtime.mjs";
 
 const ROOT = new URL("../", import.meta.url).pathname;
 const keys = process.argv.slice(2).length ? process.argv.slice(2) : AUTHORITIES;
@@ -17,6 +18,7 @@ for (const key of keys) {
   mkdirSync(join(out, "lib"), { recursive: true });
   mkdirSync(join(out, "bridge"), { recursive: true });
   cpSync(join(SKILL_DIR, "runtime"), join(out, "runtime"), { recursive: true });
+  patchRuntime(join(out, "runtime"));
   cpSync(join(ROOT, "packages/rule-engine/engine.mjs"), join(out, "lib/engine.mjs"));
   cpSync(join(ROOT, "shared"), join(out, "shared"), { recursive: true });
   writeFileSync(join(out, "lib/rulepack.mjs"), `// Generated from rulepacks/${key}.json — do not edit.\nexport default ${JSON.stringify(pack, null, 2)};\n`);
