@@ -6,9 +6,9 @@ CivicLaunch helps someone planning a small café in New York City. Four independ
 
 **Why it matters:** in 2026 the city surveyed over 500 business owners, and they most often pointed to delays in opening and unclear requirements. In a 2016 Comptroller survey, about three in ten waited six months or more for their approvals. Sources and limits: [problem evidence](research/problem-evidence.md).
 
-> Unofficial demonstration built from public NYC sources. Not affiliated with the City of New York. Not legal advice. Never an approval.
+> Unofficial demonstration built from public NYC sources. Sohaib Zahid built the planner and all four desks; no city department runs, wrote or approved them. Not affiliated with the City of New York. Not legal advice. Never an approval.
 
-Built for the [Open Agentic Web Challenge](https://cognizant-agenticweb.devpost.com/) to the MVP Profile 0.3 spec, using the reference browser runtime from `cognizant-ai-labs/agentic-web` unmodified.
+Built for the [Open Agentic Web Challenge](https://cognizant-agenticweb.devpost.com/) to the MVP Profile 0.3 spec, using the reference browser runtime from `cognizant-ai-labs/agentic-web` with one small, documented change (see [License](#license)).
 
 ## Run locally (Node ≥ 22, no npm install needed)
 ```bash
